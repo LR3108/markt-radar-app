@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171b23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Markt-Radar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<title>Markt-Radar – Nachrichtenbasierte Aktien- & Krypto-Analyse</title>
+<style>
+:root{
+  --bg:#0f1218;--panel:#171b23;--panel2:#1e2430;--line:#2a3140;--text:#e6e9ef;--muted:#8d97a8;
+  --pos:#2fbf71;--pos2:#1f7a4b;--neg:#e5534b;--neg2:#8e2f2a;--neu:#c9a227;--acc:#5b8def;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--acc)}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+header h1 span{color:var(--acc)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--panel2);color:var(--text)}
+.hz{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted)}
+main{padding:16px 20px;max-width:1400px;margin:0 auto}
+.disc{background:#2a2412;border:1px solid #5a4a1a;color:#e8d9a6;padding:8px 12px;border-radius:8px;font-size:12.5px;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input,button.b{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+button.b,label.b{cursor:pointer}
+label.b{display:inline-block}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.b:disabled{opacity:.5;cursor:default}
+.prog{flex:1;min-width:200px;color:var(--muted);font-size:12.5px}
+.prog .track{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:4px}
+.prog .fill{height:100%;background:var(--acc);width:0;transition:width .3s}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+.card .li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;cursor:pointer}
+.card .li:hover{color:var(--acc)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:var(--panel2);font-weight:600}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel2)}
+td.nm{white-space:normal;min-width:180px}
+td.nm b{display:block}
+td.nm small{color:var(--muted)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--muted)}
+.sc{display:flex;align-items:center;gap:8px;min-width:110px}
+.sc .t{flex:1;height:7px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.sc .f{height:100%}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.s5{background:var(--pos2);color:#d6ffe7}.s4{background:#1d4a33;color:#9ff0c2}.s3{background:#3a3a28;color:#e8dc9a}.s2{background:#4a2423;color:#ffb3ae}.s1{background:var(--neg2);color:#ffe0dd}
+.conf{font-size:12px}
+.empty{padding:40px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:10px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20;overflow:auto;padding:30px 12px}
+.ov.on{display:block}
+.modal{max-width:900px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.modal h2{margin:0 0 2px;font-size:20px}
+.close{float:right;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.kv{background:var(--panel2);border-radius:8px;padding:10px 12px}
+.kv .k{color:var(--muted);font-size:12px}
+.kv .v{font-size:18px;font-weight:650;margin-top:2px}
+.art{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px}
+.art .tag{flex:none;width:76px;font-size:11px;text-align:center;border-radius:6px;padding:3px 0;height:fit-content}
+.art .h{font-weight:550}
+.art .m{color:var(--muted);font-size:12px}
+.ai{background:var(--panel2);border-radius:8px;padding:12px 14px;margin-top:10px;white-space:pre-wrap}
+.sett{max-width:760px}
+.sett label{display:block;margin:14px 0 4px;font-weight:600}
+.sett input[type=text],.sett input[type=password]{width:100%}
+.sett p{color:var(--muted);margin:4px 0}
+.theme{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.theme h4{margin:0 0 6px;font-size:15px}
+.theme .chips span{display:inline-block;background:var(--panel2);border-radius:6px;padding:2px 7px;margin:2px;font-size:12px;cursor:pointer}
+.doc{max-width:860px}
+.doc h3{margin-top:22px}
+.doc li{margin:4px 0}
+.badge{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted);margin-left:6px}
+.demo{background:#3b2a52;color:#e2d0ff;border-color:#5a3f80}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{background:none;border:0;color:var(--muted);padding:5px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--acc);color:#fff}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.search{position:relative;flex:1 1 420px;max-width:640px}
+.search input{width:100%;font-size:16px;padding:11px 14px 11px 38px;border-radius:10px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238d97a8' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 12px 50%;border:1px solid var(--line)}
+.search input:focus{outline:none;border-color:var(--acc)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:15;display:none;overflow:hidden}
+.sugg.on{display:block}
+.sugg .it{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-top:1px solid var(--line)}
+.sugg .it:first-child{border-top:0}
+.sugg .it.act,.sugg .it:hover{background:var(--panel2)}
+.sugg .it .nm{flex:1;min-width:0}
+.sugg .it .nm small{display:block;color:var(--muted)}
+.sugg .hint{padding:9px 12px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.stat{display:flex;align-items:center;gap:8px;flex:1 1 300px;flex-wrap:wrap}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cats button{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:5px 11px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}
+.cats button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cats button small{opacity:.7;margin-left:3px}
+.star{background:none;border:0;cursor:pointer;color:#5b6475;font-size:17px;padding:0 2px;line-height:1}
+.star.on{color:#f2c94c}
+.why{color:var(--muted);font-size:12.5px;white-space:normal;min-width:150px}
+.newb{display:inline-block;font-size:10.5px;font-weight:700;background:#16365f;color:#9cc4ff;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px;text-transform:uppercase;letter-spacing:.4px}
+td .subc{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+details.tools{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details.tools summary{cursor:pointer;color:var(--muted)}
+details.tools .bar{margin:10px 0 0}
+.spark{background:var(--panel2);border-radius:8px;padding:10px 12px;margin-top:10px}
+.spark svg{width:100%;height:90px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.scroll,#stockTable,#cryptoTable{overflow-x:auto;-webkit-overflow-scrolling:touch}
+body{overflow-x:hidden}
+.lk{color:var(--acc);cursor:pointer}
+.tr-g{border-top:1px solid var(--line);padding:8px 0}
+.tr-g>div{margin:2px 0}
+.dsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.dsec>h3{margin:0 0 4px;font-size:17px}
+.dsec h4{margin:16px 0 6px}
+.dsec .intro{color:var(--muted);margin:0 0 10px;max-width:900px}
+.dsec .bar .seg{margin-right:4px}
+.dsec table{background:var(--panel2)}
+@media(max-width:800px){.hide-m{display:none}.why{display:none}
+  nav{flex-wrap:nowrap;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}nav button{flex:none;padding:8px 10px}
+  .dsec{padding:12px 10px}.dsec .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.dsec .kv .v{font-size:16px}.modal .bar input{min-width:0}
+  header{position:static;padding:10px 12px;gap:10px}.hz{margin-left:0;flex-wrap:wrap;gap:6px}.seg button{white-space:nowrap;padding:5px 8px}
+  main{padding:12px}.cats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.cats button{flex:none}
+  th,td{padding:7px 6px}td.nm{min-width:120px}.modal{padding:16px 14px}}
+@media (display-mode:standalone){header{padding-top:max(10px,env(safe-area-inset-top))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Markt<span>-Radar</span></h1>
+  <nav id="nav">
+    <button data-v="stocks" class="on">Aktien</button>
+    <button data-v="crypto">Krypto</button>
+    <button data-v="themes">Zukunftsthemen</button>
+    <button data-v="depot">Übungsdepot</button>
+    <button data-v="settings">Einstellungen</button>
+    <button data-v="method">So funktioniert's</button>
+  </nav>
+  <div class="hz">
+    <span id="modeBadge" class="badge">Live</span>
+    <div class="seg" id="hzSeg" title="Für welchen Zeitraum soll bewertet werden?"><button data-h="short">1–4 Wochen</button><button data-h="mid" class="on">1–6 Monate</button><button data-h="long">1–3 Jahre</button></div>
+    <select id="horizon" hidden>
+      <option value="short">Kurzfristig (1–4 Wochen)</option>
+      <option value="mid" selected>Mittelfristig (1–6 Monate)</option>
+      <option value="long">Langfristig (1–3 Jahre)</option>
+    </select>
+    Währung:
+    <select id="cur"><option value="EUR">Euro €</option><option value="USD">Dollar $</option></select>
+    <label style="display:flex;align-items:center;gap:4px;cursor:pointer" title="Schlagzeilen auf Deutsch anzeigen (Original beim Darüberfahren)"><input type="checkbox" id="lang" checked> Deutsch</label>
+  </div>
+</header>
+<main>
+<div class="disc"><b>Keine Anlageberatung.</b> Eine hohe Bewertung heißt „Nachrichten- und Datenlage spricht derzeit eher dafür“ – nicht „wird steigen“. Niemand kann Kurse zuverlässig vorhersagen.</div>
+
+<!-- AKTIEN -->
+<section id="v-stocks">
+  <div class="top">
+    <div class="search">
+      <input id="q" placeholder="Aktie oder Krypto suchen – z. B. Nvidia, Anthropic, Bitcoin …" autocomplete="off" spellcheck="false">
+      <div class="sugg" id="sugg"></div>
+    </div>
+    <div class="stat">
+      <button class="b p" id="ghLoad" hidden title="Neueste Ergebnisse des automatischen GitHub-Scans laden">Aktualisieren</button>
+      <button class="b" id="ghRun" hidden title="Startet sofort einen Scan auf GitHub (dauert ca. 5–8 Minuten)">Neu scannen</button>
+      <div class="prog"><span id="progTxt">Bereit.</span><div class="track"><div class="fill" id="progFill"></div></div></div>
+    </div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="cards" id="stockCards"></div>
+  <div class="bar">
+    <select id="sortBy">
+      <option value="total">Sortieren: Gesamtbewertung</option>
+      <option value="dp">Tagesänderung</option>
+      <option value="delta">Bewertung verbessert (seit gestern)</option>
+      <option value="news">Nachrichtenlage</option>
+      <option value="mom">Kursdynamik</option>
+      <option value="theme">Zukunftspotenzial</option>
+      <option value="mcap">Börsenwert</option>
+      <option value="name">Name (A–Z)</option>
+    </select>
+    <select id="minConf">
+      <option value="0">Datenbasis: alle</option>
+      <option value="1">mindestens mittel</option>
+      <option value="2">nur hoch</option>
+    </select>
+    <label class="mut" style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="showSub"> Teilwerte zeigen</label>
+    <label class="mut" style="display:flex;align-items:center;gap:5px;cursor:pointer" title="Ausgeblendet werden kleine Spezialwerte, die nicht in der Liste bekannter Namen oder deiner Watchlist stehen"><input type="checkbox" id="onlyKnown" checked> Nur bekannte Namen</label>
+    <span class="mut" id="countTxt" style="margin-left:auto"></span>
+  </div>
+  <div id="stockTable"></div>
+  <details class="tools" id="toolsBox">
+    <summary>Weitere Werkzeuge (Scan direkt im Browser, Einzelabfrage)</summary>
+    <div class="bar">
+      <select id="universe"></select>
+      <button class="b p" id="scanBtn">Scan starten</button>
+      <button class="b" id="stopBtn" disabled>Stopp</button>
+      <input id="single" placeholder="Ticker, z. B. NVDA" size="13">
+      <button class="b" id="singleBtn">Einzeln analysieren</button>
+      <select id="auto" title="Automatische Aktualisierung">
+        <option value="0">Auto-Update: aus</option>
+        <option value="15">alle 15 Min.</option>
+        <option value="30">alle 30 Min.</option>
+        <option value="60">jede Stunde</option>
+      </select>
+    </div>
+    <p class="mut" style="margin:8px 0 0;font-size:12.5px">Braucht einen eigenen Finnhub-Schlüssel (Einstellungen). Normalerweise nicht nötig – der automatische GitHub-Scan läuft mehrmals täglich.</p>
+  </details>
+</section>
+
+<!-- KRYPTO -->
+<section id="v-crypto" hidden>
+  <div class="bar">
+    <button class="b p" id="cryptoBtn">Krypto-Daten laden (Top 100)</button>
+    <input id="cfilter" placeholder="Filtern…" size="20">
+    <label class="mut" style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="cAll"> Alle 100 zeigen (sonst nur die 30 größten)</label>
+    <span class="prog" id="cProg">Kurse von CoinGecko (ohne Schlüssel), Nachrichten über Finnhub (falls Schlüssel hinterlegt).</span>
+  </div>
+  <div class="cards" id="cryptoCards"></div>
+  <div id="cryptoTable"></div>
+</section>
+
+<!-- THEMEN -->
+<section id="v-themes" hidden>
+  <p class="mut" style="max-width:860px">Jedes Thema hat ein <b>Grund-Zukunftspotenzial</b> (meine Einschätzung struktureller Trends, von dir per Regler anpassbar) und eine <b>aktuelle Nachrichten-Hitze</b>, die bei jedem Scan aus den allgemeinen Marktnachrichten berechnet wird. Klicke auf einen Ticker für die Einzelanalyse.</p>
+  <div class="cards" id="themeGrid"></div>
+</section>
+
+<!-- ÜBUNGSDEPOT -->
+<section id="v-depot" hidden>
+  <div class="disc"><b>Nur Spielgeld.</b> Hier wird nichts wirklich gekauft. Das Übungsdepot zeigt, ob die Bewertungen des Tools in der Vergangenheit etwas getaugt hätten – und lässt dich eigene Entscheidungen ohne Risiko ausprobieren. Echte Käufe machst du, wenn überhaupt, selbst bei deiner Bank oder deinem Broker.</div>
+  <div class="dsec">
+    <h3>Signal-Depot – stur nach den Signalen</h3>
+    <p class="intro">Ein gedachtes Depot mit 10.000 Spielgeld, das automatisch die <b>5 am besten bewerteten Aktien</b> hält und sie regelmäßig austauscht – gerechnet aus allen bisherigen Scans. Gekauft wird nur zu Kursen während der US-Handelszeit, je Order 1 $ Gebühr. Zum Vergleich laufen der Markt-Durchschnitt und die Gegenprobe (die 5 <i>schlechtesten</i>) mit.</p>
+    <div class="bar">
+      <div class="seg" id="sdH"><button data-k="h" data-val="short">Bewertung 1–4 Wochen</button><button data-k="h" data-val="mid">1–6 Monate</button><button data-k="h" data-val="long">1–3 Jahre</button></div>
+      <div class="seg" id="sdEvery"><button data-k="every" data-val="week">wöchentlich tauschen</button><button data-k="every" data-val="day">täglich</button></div>
+      <div class="seg" id="sdLev" title="Was wäre mit einem Hebelprodukt (Faktor-Zertifikat) passiert?"><button data-k="lev" data-val="1">ohne Hebel</button><button data-k="lev" data-val="2">Hebel 2×</button><button data-k="lev" data-val="5">Hebel 5×</button></div>
+    </div>
+    <div id="sdBox"></div>
+    <p class="mut" style="font-size:12.5px">Hebel: Jede Bewegung wird vervielfacht – Gewinne <i>und</i> Verluste. Bei 5× reichen 20 % Minus, um alles zu verlieren. Echte Hebelprodukte kosten zusätzlich Finanzierungsgebühren, und wenn es hin und her schwankt, verlieren sie auch ohne Richtung an Wert. Das ist hier nicht eingerechnet, die echte Lage ist also eher schlechter.</p>
+  </div>
+  <div class="dsec">
+    <h3>Trefferquote – lagen die Bewertungen richtig?</h3>
+    <p class="intro">Für jeden Handelstag wird geprüft: Liefen die positiv bewerteten Aktien danach besser als der Durchschnitt, die negativ bewerteten schlechter?</p>
+    <div class="bar"><div class="seg" id="hqH"><button data-val="short">Bewertung 1–4 Wochen</button><button data-val="mid">1–6 Monate</button><button data-val="long">1–3 Jahre</button></div></div>
+    <div id="hitBox"></div>
+  </div>
+  <div class="dsec">
+    <h3>Mein Übungsdepot – selbst entscheiden</h3>
+    <p class="intro">Du startest mit 10.000 Spielgeld (in der oben gewählten Währung). Kaufen kannst du in der Detailansicht jeder Aktie. Jede Order wird mit der Bewertung und deiner Begründung im Tagebuch festgehalten – so siehst du später, welche Überlegungen aufgegangen sind.</p>
+    <div id="myBox"></div>
+  </div>
+</section>
+
+<!-- EINSTELLUNGEN -->
+<section id="v-settings" hidden>
+  <div class="sett">
+    <h3 style="margin:6px 0 0">Automatischer Scan über GitHub (empfohlen)</h3>
+    <p>GitHub scannt mehrmals täglich automatisch, auch wenn dein Rechner aus ist. Hier trägst du nur einen Lese-Zugang ein, damit das Tool die Ergebnisse aus deinem privaten Repository holen kann.</p>
+    <label>GitHub-Repository</label>
+    <input type="text" id="kGhRepo" placeholder="LR3108/markt-radar">
+    <label>GitHub-Zugangstoken (fein abgestuft, nur für dieses Repository)</label>
+    <input type="password" id="kGhToken" placeholder="github_pat_...">
+    <p>Erstellen unter <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>: Repository access → „Only select repositories“ → markt-radar. Permissions → Contents: <b>Read and write</b> (damit du über die Suche neue Aktien zur Watchlist hinzufügen kannst; „Read-only“ reicht nur zum Anschauen), Actions: <b>Read and write</b> (für den Knopf „Neu scannen“).</p>
+
+    <h3 style="margin:22px 0 0">Direkter Scan im Browser (optional)</h3>
+    <label>Finnhub API-Schlüssel (kostenlos, für Aktien-Nachrichten und -Kurse)</label>
+    <input type="password" id="kFinnhub" placeholder="z. B. c123abc...">
+    <p>Kostenlos auf <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a> registrieren, danach steht der Schlüssel im Dashboard. Gratis-Limit: 60 Abfragen pro Minute – das Tool hält sich automatisch daran.</p>
+
+    <label>Anthropic API-Schlüssel (optional, für die KI-Tiefenanalyse)</label>
+    <input type="password" id="kAnthropic" placeholder="sk-ant-...">
+    <p>Optional. Ermöglicht ausführliche, von Claude geschriebene Einschätzungen pro Wert und einen Marktbericht – auf Wunsch mit Websuche nach den neuesten Meldungen. Kostenpflichtig nach Verbrauch über <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> (eine Analyse kostet meist wenige Cent).</p>
+    <label><input type="checkbox" id="kSearch" checked> KI-Analyse darf das Web nach aktuellen Meldungen durchsuchen</label>
+
+    <label>Eigene Watchlist (Ticker, durch Komma getrennt)</label>
+    <input type="text" id="kWatch" placeholder="z. B. NVDA, RKLB, OKLO, IONQ">
+
+    <label><input type="checkbox" id="kDemo"> Demo-Modus (erfundene Beispieldaten, um die Oberfläche ohne Schlüssel auszuprobieren)</label>
+
+    <p style="margin-top:16px"><button class="b p" id="saveSett">Speichern</button> <span id="savedTxt" class="mut"></span></p>
+    <p>Schlüssel werden nur lokal in diesem Browser gespeichert und direkt an Finnhub bzw. Anthropic gesendet – an niemanden sonst.</p>
+  </div>
+</section>
+
+<!-- METHODIK -->
+<section id="v-method" hidden>
+  <div class="doc">
+    <h3>Was das Tool macht</h3>
+    <ol>
+      <li><b>Auswahl:</b> Geprüft werden rund 100 <b>bekannte Namen</b> (Nvidia, Apple, Anthropic, SpaceX, Tesla, Visa, Coca-Cola …), deine eigene <b>Watchlist</b> und einige wenige Firmen, die gerade in den Marktnachrichten auftauchen. Kleine Spezialwerte werden standardmäßig ausgeblendet („Nur bekannte Namen“). Über die Suche kannst du jede US-Aktie per Börsenkürzel zur Watchlist hinzufügen.</li>
+      <li><b>Analysieren:</b> Für jede Aktie werden die Firmennachrichten der letzten 14 Tage, der aktuelle Kurs, Kennzahlen (52-Wochen-Spanne, Renditen, Beta) und das Firmenprofil abgerufen.</li>
+      <li><b>Bewerten:</b> Jede Meldung bekommt eine Stimmung (positiv/negativ) und eine <b>Schwere</b> (gering/mittel/hoch). „Hoch“ sind kursrelevante Ereignisse wie Quartalszahlen über/unter Erwartung, Prognoseänderungen, Zulassungen, Großaufträge, Übernahmen, Klagen, Ermittlungen, Insolvenzgefahr. Neue Meldungen zählen mehr als alte, seriöse Quellen mehr als unbekannte.</li>
+      <li><b>Verknüpfen:</b> Drei Teilwerte (je 0–100) werden je nach Zeitraum gewichtet:
+        <ul>
+          <li><b>Nachrichtenlage</b> – gewichtete Stimmung aller Meldungen. Bei wenigen Meldungen wird der Wert Richtung neutral (50) gezogen.</li>
+          <li><b>Kursdynamik</b> – Trend über Tage, 3 Monate und 12 Monate sowie Lage in der 52-Wochen-Spanne.</li>
+          <li><b>Zukunftspotenzial</b> – Zugehörigkeit zu Zukunftsthemen (KI, Chips, Energie, Raumfahrt …) und deren aktuelle Nachrichten-Hitze.</li>
+        </ul>
+        Kurzfristig: 55 % / 30 % / 15 %. Mittelfristig: 40 % / 30 % / 30 %. Langfristig: 20 % / 30 % / 50 %. Sehr schwankungsanfällige Werte (Beta &gt; 1,8) bekommen langfristig einen kleinen Abschlag.</li>
+      <li><b>Ranking:</b> Alles wird nach der Gesamtbewertung sortiert. Die <b>Datenbasis</b> zeigt, wie belastbar die Bewertung ist (viele, eindeutige Meldungen = hoch).</li>
+    </ol>
+    <h3>Was das Tool nicht kann – ehrlich gesagt</h3>
+    <ul>
+      <li>Es kann keine Kurse vorhersagen. Nachrichten sind oft schon im Kurs eingepreist, wenn sie erscheinen. Die Bewertung zeigt die aktuelle Lage, keine Garantie.</li>
+      <li>Alle ~10.000 US-Aktien gleichzeitig zu prüfen, ist mit einem Gratis-Schlüssel nicht möglich (60 Abfragen/Minute). Darum: bekannte Namen + Watchlist + beliebige Ergänzungen über die Suche.</li>
+      <li>Die Stimmungserkennung ist regelbasiert (englische Finanzbegriffe). Sie erkennt Ironie oder komplexe Zusammenhänge nicht – dafür gibt es die optionale KI-Tiefenanalyse.</li>
+      <li>Der Gratis-Tarif von Finnhub deckt vor allem US-Börsen ab. Deutsche Werte gehen über ihre US-Notierung (z. B. SAP) oder gar nicht.</li>
+    </ul>
+    <h3>Sinnvoll nutzen</h3>
+    <ul>
+      <li>Suche oben: Name, Ticker oder Stichwort eingeben (z. B. „Google“, „Abnehmspritze“, „Claude“). Pfeiltasten + Enter öffnen die Detailansicht, die Taste <b>/</b> springt jederzeit in die Suche.</li>
+      <li>Mit dem Stern ★ merkst du dir Favoriten; sie haben einen eigenen Reiter.</li>
+      <li>In der Detailansicht zeigt eine Kurve, wie sich Kurs und Bewertung über die letzten Scans entwickelt haben.</li>
+      <li>Als <b>Radar</b> nutzen – danach selbst recherchieren.</li>
+      <li>Auf <b>Streuung</b> achten (mehrere Themen, ETFs als Basis) und nur Geld einsetzen, dessen Verlust du verkraften kannst – vor allem bei Krypto und kleinen Spezialwerten (Quanten, Raumfahrt).</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+"use strict";
+/*CORE-START*/
+/* ================= Daten: Zukunftsthemen ================= */
+const THEMES = [
+ {id:"ai",name:"Künstliche Intelligenz & Software",base:85,kw:/artificial intelligence|\bai\b|generative|large language|\bllm|chatbot|machine learning|agentic/i,
+  t:["NVDA","MSFT","GOOGL","META","AMZN","ANT","PLTR","CRM","NOW","SNOW","ORCL","ADBE","IBM","SAP"]},
+ {id:"semi",name:"Halbleiter & Chips",base:82,kw:/\bchips?\b|semiconductor|\bgpu|foundry|wafer|\bhbm\b|chipmaker/i,
+  t:["NVDA","AMD","AVGO","TSM","ASML","MU","ARM","QCOM","INTC","AMAT","SMCI"]},
+ {id:"infra",name:"Rechenzentren & Strominfrastruktur",base:80,kw:/data ?cent(er|re)|liquid cooling|power demand|power grid|hyperscaler|transformer shortage/i,
+  t:["VRT","ETN","GEV","DELL"]},
+ {id:"energy",name:"Energie der Zukunft (Kernkraft, Solar, Speicher)",base:78,kw:/nuclear|uranium|\bsolar|battery storage|renewable|small modular|\bsmrs?\b|fusion|geothermal|hydrogen/i,
+  t:["CEG","VST","OKLO","NEE","FSLR","GEV","CCJ"]},
+ {id:"cyber",name:"Cybersecurity",base:75,kw:/cyber|ransomware|data breach|hackers?|zero trust|malware/i,
+  t:["CRWD","PANW","NET"]},
+ {id:"robot",name:"Robotik & Autonomie",base:72,kw:/robot|autonomous|humanoid|robotaxi|self-driving|automation/i,
+  t:["TSLA","ISRG","DE","UBER"]},
+ {id:"bio",name:"Biotech & Medizin (Abnehmspritzen, mRNA, OP-Roboter)",base:70,kw:/glp-1|obesity|weight[- ]loss drug|gene therap|gene edit|crispr|\bfda\b|clinical trial|biotech/i,
+  t:["LLY","NVO","MRNA","ABBV","ISRG"]},
+ {id:"space",name:"Raumfahrt & Verteidigung",base:70,kw:/\bspace|satellite|rocket|launch vehicle|defen[cs]e|pentagon|\bdrones?\b|\bnato\b|missile/i,
+  t:["SPCX","RKLB","LMT","NOC","RTX","BA"]},
+ {id:"fintech",name:"Fintech & Krypto-Infrastruktur",base:65,kw:/fintech|stablecoin|bitcoin|crypto|tokeniz|digital payment|neobank/i,
+  t:["COIN","HOOD","PYPL","SOFI","MSTR","V","MA"]},
+ {id:"quantum",name:"Quantencomputing (sehr spekulativ)",base:62,kw:/quantum|qubit/i,
+  t:["IONQ","IBM","HON"]},
+ {id:"ev",name:"Elektromobilität & Batterien",base:55,kw:/electric vehicle|\bevs?\b|lithium|battery|charging station/i,
+  t:["TSLA","RIVN","NIO"]}
+];
+/* ================= Bekannte Namen (Standard-Auswahl für Scan und Anzeige) =================
+   Ticker: [Anzeigename, Bereich, Suchbegriffe, Börsengang, Ausgabepreis in $ (nur bei Neulingen)] */
+const SECTORS = {tech:"KI & Software",chips:"Chips & Hardware",web:"Internet & Medien",auto:"Auto & E-Mobilität",space:"Raumfahrt & Verteidigung",
+ health:"Gesundheit & Pharma",fin:"Banken & Finanzen",cons:"Konsum & Handel",energy:"Energie",ind:"Industrie"};
+const KNOWN = {
+ AAPL:["Apple","tech",["iphone","mac"]], MSFT:["Microsoft","tech",["windows","office","azure","copilot","xbox"]],
+ GOOGL:["Alphabet (Google)","tech",["google","youtube","gemini","deepmind","waymo"]], AMZN:["Amazon","tech",["aws","prime"]],
+ META:["Meta (Facebook)","tech",["facebook","instagram","whatsapp"]], ANT:["Anthropic","tech",["claude"],"2026-11-19",83],
+ PLTR:["Palantir","tech",[]], ORCL:["Oracle","tech",[]], CRM:["Salesforce","tech",[]], ADBE:["Adobe","tech",["photoshop"]],
+ NOW:["ServiceNow","tech",[]], IBM:["IBM","tech",[]], SAP:["SAP","tech",[]], SNOW:["Snowflake","tech",[]], SHOP:["Shopify","tech",[]],
+ CRWD:["CrowdStrike","tech",["cybersecurity"]], PANW:["Palo Alto Networks","tech",["cybersecurity"]], NET:["Cloudflare","tech",[]],
+ IONQ:["IonQ","tech",["quantencomputer","quanten"]],
+ NVDA:["Nvidia","chips",["geforce","grafikkarten"]], AMD:["AMD","chips",["ryzen","radeon"]], AVGO:["Broadcom","chips",[]],
+ TSM:["TSMC","chips",["taiwan semiconductor"]], ASML:["ASML","chips",[]], MU:["Micron","chips",[]], ARM:["Arm","chips",[]],
+ QCOM:["Qualcomm","chips",["snapdragon"]], INTC:["Intel","chips",[]], AMAT:["Applied Materials","chips",[]], SMCI:["Super Micro","chips",["supermicro"]],
+ DELL:["Dell","chips",[]],
+ NFLX:["Netflix","web",[]], SPOT:["Spotify","web",[]], DIS:["Disney","web",["marvel","pixar"]], UBER:["Uber","web",[]], ABNB:["Airbnb","web",[]],
+ BKNG:["Booking","web",["booking.com"]], BABA:["Alibaba","web",["aliexpress"]], PDD:["PDD (Temu)","web",["temu"]], RDDT:["Reddit","web",[]],
+ DASH:["DoorDash","web",[]], SONY:["Sony","web",["playstation"]],
+ TSLA:["Tesla","auto",["musk"]], RIVN:["Rivian","auto",[]], NIO:["NIO","auto",[]], TM:["Toyota","auto",[]], F:["Ford","auto",[]],
+ GM:["General Motors","auto",["chevrolet"]], RACE:["Ferrari","auto",[]],
+ SPCX:["SpaceX","space",["starlink","musk"],"2026-06-12",135], RKLB:["Rocket Lab","space",[]], LMT:["Lockheed Martin","space",[]],
+ RTX:["RTX (Raytheon)","space",["raytheon"]], BA:["Boeing","space",[]], NOC:["Northrop Grumman","space",[]],
+ LLY:["Eli Lilly","health",["mounjaro","abnehmspritze"]], NVO:["Novo Nordisk","health",["ozempic","wegovy","abnehmspritze"]],
+ JNJ:["Johnson & Johnson","health",[]], PFE:["Pfizer","health",[]], MRNA:["Moderna","health",[]], UNH:["UnitedHealth","health",[]],
+ ABBV:["AbbVie","health",[]], ISRG:["Intuitive Surgical","health",["da vinci"]],
+ JPM:["JPMorgan Chase","fin",["jp morgan"]], BAC:["Bank of America","fin",[]], GS:["Goldman Sachs","fin",[]], V:["Visa","fin",[]],
+ MA:["Mastercard","fin",[]], PYPL:["PayPal","fin",[]], "BRK.B":["Berkshire Hathaway","fin",["buffett","berkshire"]], BLK:["BlackRock","fin",["ishares"]],
+ HOOD:["Robinhood","fin",[]], COIN:["Coinbase","fin",["krypto"]], MSTR:["Strategy (MicroStrategy)","fin",["microstrategy","bitcoin"]], SOFI:["SoFi","fin",[]],
+ WMT:["Walmart","cons",[]], COST:["Costco","cons",[]], KO:["Coca-Cola","cons",["cola"]], PEP:["PepsiCo","cons",["pepsi"]],
+ MCD:["McDonald's","cons",["mcdonalds"]], SBUX:["Starbucks","cons",[]], NKE:["Nike","cons",[]], PG:["Procter & Gamble","cons",["pampers","gillette"]],
+ XOM:["ExxonMobil","energy",["exxon","esso"]], CVX:["Chevron","energy",[]], NEE:["NextEra Energy","energy",[]], CEG:["Constellation Energy","energy",["kernkraft"]],
+ VST:["Vistra","energy",[]], OKLO:["Oklo","energy",["kernkraft","mini-reaktor"]], FSLR:["First Solar","energy",["solar"]],
+ GEV:["GE Vernova","energy",[]], CCJ:["Cameco","energy",["uran"]],
+ CAT:["Caterpillar","ind",[]], GE:["GE Aerospace","ind",["general electric"]], HON:["Honeywell","ind",[]], DE:["Deere","ind",["john deere"]],
+ ETN:["Eaton","ind",[]], VRT:["Vertiv","ind",[]]
+};
+const INDUSTRY_THEME = [[/semicond/i,"semi"],[/software|technology|internet|it services/i,"ai"],[/biotech|pharma|life sciences|health/i,"bio"],
+ [/aerospace|defen/i,"space"],[/utilit|energy|oil|gas/i,"energy"],[/electrical equipment|machinery|construction/i,"infra"],
+ [/financial|banking|insurance|capital markets/i,"fintech"],[/automobile|auto parts/i,"ev"],[/communications|telecom/i,"ai"]];
+
+const CRYPTO_THEME = {
+ bitcoin:["Digitaler Wertspeicher",75],ethereum:["Smart-Contract-Plattform",72],solana:["Smart-Contract-Plattform",68],
+ ripple:["Zahlungsverkehr",58],binancecoin:["Börsen-Token",55],cardano:["Smart-Contract-Plattform",50],"avalanche-2":["Smart-Contract-Plattform",58],
+ chainlink:["Oracle & Tokenisierung (RWA)",70],"ondo-finance":["Tokenisierung (RWA)",66],polkadot:["Interoperabilität",45],tron:["Zahlungsverkehr",50],
+ dogecoin:["Meme-Coin (spekulativ)",30],"shiba-inu":["Meme-Coin (spekulativ)",25],pepe:["Meme-Coin (spekulativ)",20],"official-trump":["Meme-Coin (spekulativ)",15],
+ sui:["Smart-Contract-Plattform",60],aptos:["Smart-Contract-Plattform",55],near:["KI & Smart Contracts",62],"render-token":["KI-Rechenleistung",62],
+ bittensor:["Dezentrale KI",65],"fetch-ai":["Dezentrale KI",58],"artificial-superintelligence-alliance":["Dezentrale KI",58],
+ uniswap:["Dezentrale Finanzen (DeFi)",58],aave:["Dezentrale Finanzen (DeFi)",62],hyperliquid:["Dezentrale Börse",64],
+ litecoin:["Zahlungsverkehr",40],"bitcoin-cash":["Zahlungsverkehr",35],stellar:["Zahlungsverkehr",50],"hedera-hashgraph":["Unternehmens-Blockchain",52],
+ "internet-computer":["Dezentrale Cloud",45],arbitrum:["Ethereum-Skalierung (L2)",55],optimism:["Ethereum-Skalierung (L2)",52],
+ "matic-network":["Ethereum-Skalierung (L2)",48],"polygon-ecosystem-token":["Ethereum-Skalierung (L2)",48],toncoin:["Messenger-Blockchain",52],
+ monero:["Privatsphäre",45],filecoin:["Dezentraler Speicher",45],"injective-protocol":["DeFi-Plattform",52],"the-graph":["Daten-Infrastruktur",48]
+};
+const STABLE = /^(usdt|usdc|dai|fdusd|usde|usds|pyusd|tusd|usdd|frax|eurc|susde|rlusd|usd1|usdtb|bfusd|gho|usdg|buidl|usdf|usd0|xaut|paxg)$/i;
+
+/* ================= Stimmungs- & Ereignisregeln ================= */
+// v: Richtung (+/-), s: Schwere 1=gering 2=mittel 3=hoch
+const RULES = [
+ // hoch positiv
+ [/\b(beats?|tops?|topped|exceeds?|crush(es|ed)?) (wall street |analysts'? |consensus |earnings |revenue |profit )?(estimates|expectations|forecasts)/i,1,3],
+ [/record (revenue|sales|profit|earnings|quarter)/i,1,3],
+ [/(raises?|raised|boosts?|lifts?|hikes?) (its |full[- ]year |annual )?(guidance|outlook|forecast)/i,1,3],
+ [/\bfda (approv|clears|grants)|(wins?|receives?|gets?) (fda )?approval/i,1,3],
+ [/(wins?|awarded|secures?|lands?) .{0,30}(contract|order|deal)/i,1,3],
+ [/(to be acquired|agrees? to be bought|buyout offer|takeover (bid|offer)|acquired by)/i,1,3],
+ [/(share|stock) (buyback|repurchase)/i,1,2],
+ [/upgrade[sd]? .{0,20}(to )?(buy|outperform|overweight)|price target (raised|hiked|lifted)|raises? price target/i,1,2],
+ [/(added to|join(s|ing)?) the s&p 500/i,1,3],
+ [/breakthrough|strategic partnership|multi[- ]?billion/i,1,2],
+ [/dividend (increase|hike)|raises? (its )?dividend/i,1,2],
+ // hoch negativ
+ [/\b(miss(es|ed)?|falls? short of|below) (wall street |analysts'? |consensus )?(estimates|expectations|forecasts)/i,-1,3],
+ [/(cuts?|lowers?|slashes?|reduces?|withdraws?) (its |full[- ]year |annual )?(guidance|outlook|forecast)|guidance cut|profit warning/i,-1,3],
+ [/fda (reject|declin)|complete response letter|clinical hold|trial (fail|halt)/i,-1,3],
+ [/\brecalls?\b/i,-1,2],
+ [/class[- ]action|lawsuit|sued|antitrust/i,-1,2],
+ [/(sec|doj|ftc|justice department) (probe|investigat|charges?|sues)|under investigation|subpoena|fraud/i,-1,3],
+ [/bankruptcy|chapter 11|insolvency|going concern|default(s|ed)? on/i,-1,3],
+ [/delist|halts? trading|trading halted/i,-1,3],
+ [/downgrade[sd]?|price target (cut|lowered|slashed)|cuts? price target|to (sell|underperform|underweight)/i,-1,2],
+ [/layoffs?|job cuts|cuts? .{0,10}jobs|restructuring/i,-1,2],
+ [/\b(resign(s|ed|ation)?|steps? down|stepping down|ousted|abrupt(ly)? (exit|depart\w*)|sudden (exit|departure))\b/i,-1,2],
+ [/data breach|cyberattack|hacked|outage/i,-1,2],
+ [/short[- ]seller|short report/i,-1,2],
+ [/(secondary|share|stock) offering|dilut/i,-1,2],
+ [/tariffs? (on|hit)|export (ban|curbs|restrictions)|sanction/i,-1,2],
+ // gering
+ [/\b(surges?|soars?|rall(y|ies)|jumps?|climbs?|gains?|spikes?|rockets?|skyrockets?)\b/i,1,1],
+ [/\b(strong|robust|upbeat|bullish|outperform|beat|growth|expands?|accelerat\w*|optimis\w*|tailwinds?|momentum)\b/i,1,1],
+ [/\b(launch(es|ed)?|unveils?|partners? with|collaborat\w*|wins?)\b/i,1,1],
+ [/\b(falls?|drops?|slumps?|declines?|tumbles?|plunges?|sinks?|slides?|crash(es|ed)?|sell-?off)\b/i,-1,1],
+ [/\b(weak|weaker|bearish|underperform|concerns?|fears?|worr(y|ies)|headwinds?|slowdown|losses|loss|pressure|volatil\w*|risks?)\b/i,-1,1]
+];
+const NEG_PREFIX = /\b(not|no|never|fails? to|without|despite)\s+(\w+\s+){0,2}$/i;
+const SOURCE_W = [[/reuters|bloomberg|wall street journal|wsj|financial times|\bft\b|cnbc|barron|marketwatch|associated press/i,1.2],
+                  [/yahoo|seekingalpha|seeking alpha|benzinga|motley|investing\.com|zacks|thefly/i,1.0]];
+
+function analyzeText(text){
+  let sum=0, sev=0, tags=[];
+  for(const [re,v,s] of RULES){
+    const m = re.exec(text); if(!m) continue;
+    let dir=v; const before=text.slice(Math.max(0,m.index-30),m.index);
+    if(NEG_PREFIX.test(before)) dir=-dir;
+    sum += dir*s; sev=Math.max(sev,s);
+    if(s>=2) tags.push(m[0].toLowerCase());
+  }
+  return {sent:Math.tanh(sum/3), sev:sev||0.5, tags:[...new Set(tags)].slice(0,3)};
+}
+function sourceWeight(src){ for(const [re,w] of SOURCE_W) if(re.test(src||"")) return w; return 0.85; }
+const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+function prepArticles(raw,ticker,name){
+  const seen=new Set(), out=[];
+  const nameKey=(name||"").split(/[ ,.]/)[0].toLowerCase();
+  for(const a of (raw||[])){
+    const h=(a.headline||"").trim(); if(!h) continue;
+    const key=h.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,60); if(seen.has(key)) continue; seen.add(key);
+    const text=h+". "+(a.summary||"");
+    const r=analyzeText(text);
+    const hl=h.toLowerCase();
+    const rel = (new RegExp("\\b"+ticker.replace(".","\\.")+"\\b").test(h) || (nameKey.length>2 && hl.includes(nameKey))) ? 1 : 0.6;
+    out.push({h, s:(a.summary||"").slice(0,300), src:a.source||"", url:a.url||"", dt:a.datetime||0, sent:r.sent, sev:r.sev, tags:r.tags, rel, sw:sourceWeight(a.source)});
+  }
+  return out.sort((a,b)=>b.dt-a.dt).slice(0,60);
+}
+function themesFor(ticker,industry){
+  const ids=THEMES.filter(t=>t.t.includes(ticker)).map(t=>t.id);
+  if(!ids.length && industry){ for(const [re,id] of INDUSTRY_THEME) if(re.test(industry)){ids.push(id);break;} }
+  return ids;
+}
+const HCFG={ short:{w:[.55,.30,.15],half:2}, mid:{w:[.40,.30,.30],half:5}, long:{w:[.20,.30,.50],half:10} };
+function newsScore(arts,half){
+  let ws=0,wsum=0,vals=[];
+  const now=Date.now()/1000;
+  for(const a of arts){
+    const age=Math.max(0,(now-a.dt)/86400);
+    const w=a.sev*a.rel*a.sw*Math.pow(0.5,age/half);
+    a._w=w; ws+=w*a.sent; wsum+=w; if(a.sev>=1) vals.push(a.sent);
+  }
+  if(wsum===0) return {score:50,conf:0,impact:0};
+  const mean=ws/wsum;
+  const impact=wsum;
+  const score=50+50*mean*(1-Math.exp(-impact/3));
+  // Einigkeit der Meldungen
+  let agree=1; if(vals.length>1){ const mu=vals.reduce((a,b)=>a+b,0)/vals.length; const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mu)**2,0)/vals.length); agree=clamp(1-sd,0,1); }
+  const conf=clamp(Math.min(1,impact/6)*(0.5+0.5*agree),0,1);
+  return {score:clamp(score),conf,impact};
+}
+function momScore(q,m,h){
+  const T=Math.tanh, d=T((q.dp||0)/5);
+  const r13=m.r13!=null?T(m.r13/25):null, r52=m.r52!=null?T(m.r52/50):null;
+  const pos=(m.hi&&m.lo&&m.hi>m.lo&&q.c)?clamp((q.c-m.lo)/(m.hi-m.lo),0,1)*2-1:null;
+  const parts = h==="short"?[[d,.3],[r13,.4],[pos,.3]] : h==="mid"?[[r13,.5],[r52,.2],[pos,.3]] : [[r52,.6],[r13,.4]];
+  let s=0,w=0; for(const [v,ww] of parts) if(v!=null&&!isNaN(v)){s+=v*ww;w+=ww;}
+  if(!w) return 50+50*d*0.5;
+  return clamp(50+50*s/w);
+}
+const EXCH_RE=/\((?:NASDAQ|NYSE|NYSEARCA|NYSE American|AMEX|OTCQX|OTC|CBOE)\s*:\s*([A-Z]{1,5}(?:\.[A-Z])?)\)/g;
+function themeScoreP(ids,heat,baseOf){
+  if(!ids||!ids.length) return 50;
+  let best=0; for(const id of ids){ const h=heat[id]?.heat??50; best=Math.max(best,baseOf(id)*0.6+h*0.4); }
+  return clamp(best);
+}
+function defaultBase(id){ const t=THEMES.find(x=>x.id===id); return t?t.base:50; }
+function scoreStockP(r,h,heat,baseOf=defaultBase){
+  const cfg=HCFG[h];
+  const n=newsScore(r.arts,cfg.half), mo=momScore(r.q,r.m,h), th=themeScoreP(r.themes,heat||{},baseOf);
+  let total=cfg.w[0]*n.score+cfg.w[1]*mo+cfg.w[2]*th;
+  if(h==="long" && r.m.beta>1.8) total-=Math.min(6,(r.m.beta-1.8)*5);
+  const hasMom = r.m.r13!=null || r.m.r52!=null;
+  const conf=clamp(n.conf*0.75+(hasMom?0.25:0.1),0,1);
+  return {news:n.score,mom:mo,theme:th,total:clamp(total),conf,impact:n.impact};
+}
+function marketAnalysis(news){
+  const disc=new Map();
+  for(const n of news){
+    const text=(n.h||"")+" "+(n.s||"");
+    const set=new Set();
+    (n.rel||"").split(",").map(s=>s.trim().toUpperCase()).filter(s=>/^[A-Z]{1,5}(\.[A-Z])?$/.test(s)).forEach(s=>set.add(s));
+    let m; EXCH_RE.lastIndex=0; while((m=EXCH_RE.exec(text))) set.add(m[1]);
+    for(const t of set){ const d=disc.get(t)||{n:0,last:""}; d.n++; if(!d.last) d.last=n.h; disc.set(t,d); }
+  }
+  const discovered=[...disc.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,40);
+  const heat={};
+  for(const th of THEMES){
+    let cnt=0,sum=0;
+    for(const n of news){ const text=(n.h||"")+" "+(n.s||""); if(th.kw.test(text)){cnt++; sum+=analyzeText(text).sent;} }
+    const avg=cnt?sum/cnt:0;
+    heat[th.id]={heat:clamp(50+avg*30+Math.min(20,cnt*2)-(cnt?0:5)),cnt,avg};
+  }
+  return {discovered,heat};
+}
+function cryptoArticles(c,news){
+  const nameRe=new RegExp("\\b"+c.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+  const symRe=c.sym.length>=3?new RegExp("\\b"+c.sym.replace(/[^A-Z0-9]/g,"")+"\\b"):null;
+  const out=[];
+  for(const n of news){
+    const text=n.h+". "+(n.s||"");
+    if(nameRe.test(text)||(symRe&&symRe.test(text))){
+      const r=analyzeText(text);
+      out.push({...n,sent:r.sent,sev:r.sev,tags:r.tags,rel:nameRe.test(n.h)?1:0.7,sw:sourceWeight(n.src)});
+    }
+  }
+  return out;
+}
+function scoreCryptoP(c,h){
+  const T=Math.tanh, cfg=HCFG[h];
+  const n=newsScore(c.arts||[],cfg.half);
+  const v=h==="short"?0.4*T((c.p24||0)/8)+0.6*T((c.p7||0)/15):h==="mid"?0.4*T((c.p7||0)/15)+0.6*T((c.p30||0)/30):0.7*T((c.p30||0)/30)+0.3*T((c.p7||0)/15);
+  const mo=clamp(50+50*v);
+  const th=CRYPTO_THEME[c.id]?.[1]??45;
+  let total=cfg.w[0]*n.score+cfg.w[1]*mo+cfg.w[2]*th;
+  if(c.rank>50 && h==="long") total-=3;
+  const conf=clamp(n.conf*0.6+0.25+(c.rank<=20?0.15:0),0,1);
+  return {news:n.score,mom:mo,theme:th,total:clamp(total),conf,impact:n.impact};
+}
+function cleanCoins(data){
+  return data.filter(c=>!STABLE.test(c.symbol)&&!/wrapped|staked|bridged/i.test(c.name)).slice(0,100).map(c=>({
+    id:c.id,sym:(c.symbol||"").toUpperCase(),name:c.name,price:c.current_price,mcap:c.market_cap,rank:c.market_cap_rank,
+    p24:c.price_change_percentage_24h_in_currency,p7:c.price_change_percentage_7d_in_currency,p30:c.price_change_percentage_30d_in_currency,ath:c.ath_change_percentage}));
+}
+/*CORE-END*/
+/*DEPOT-START*/
+// Rechenlogik für Signal-Depot (Spielgeld) und Trefferquote. Kein DOM, kein localStorage –
+// wird auch von Tests per vm geladen. Aktienkurse in USD (wie im Verlauf data/history).
+const DEPOT_START = 10000;     // Spielgeld-Startkapital in $
+const DEPOT_FEE = 1;           // Ordergebühr je Kauf/Verkauf in $ (wie bei günstigen Online-Brokern)
+const HIT_POS = 58, HIT_NEG = 42; // ab hier gilt eine Bewertung als positives/negatives Signal (wie signal())
+
+// Handelszeit-Stichprobe: Werktag, US-Börse offen (15–21 Uhr UTC). Vor Börsenbeginn ist der Kurs noch der
+// Schlusskurs vom Vortag – damit würde man rückwirkend „zu billig“ kaufen. Deshalb zählt nur Handelszeit.
+function inMarket(t){ const d=new Date(t), wd=d.getUTCDay(), hr=d.getUTCHours(); return wd>0 && wd<6 && hr>=15 && hr<21; }
+const dayKey = t => Math.floor(t/864e5);
+const weekKey = t => Math.floor((t/864e5+3)/7);   // Woche beginnt montags
+
+// Alle Scans als Zeitleiste: [{t, m: Map(ticker -> {p, short, mid, long})}]
+function histTimeline(hist, allow){
+  const times=new Map();
+  for(const [k,pts] of hist){ if(allow && !allow.has(k)) continue;
+    for(const x of pts){ if(!(x.p>0)) continue; if(!times.has(x.t)) times.set(x.t,new Map()); times.get(x.t).set(k,x); } }
+  return [...times.entries()].sort((a,b)=>a[0]-b[0]).map(([t,m])=>({t,m}));
+}
+
+// Simuliert eine Regel: zu jedem Wechseltermin die n Werte mit der höchsten (pick:"top") bzw. niedrigsten
+// (pick:"flop") Bewertung für Zeitraum h kaufen, gleich gewichtet; was rausfällt, wird verkauft.
+// every: "week" (erster Handelszeit-Scan jeder Woche) | "day" | "hold" (einmal kaufen, dann halten).
+// n: 0 = alle Werte (Markt-Durchschnitt). lev: Hebel-Faktor, täglich zurückgesetzt wie ein Faktor-Zertifikat.
+function simulate(tl, o){
+  const {h="short", n=5, every="week", pick="top", lev=1, start=DEPOT_START, fee=DEPOT_FEE}=o||{};
+  let cash=start, pos=new Map(), last=new Map(), lastKey=null, done=false;
+  const series=[], trades=[];
+  let prevV=start, levV=start; const levSeries=[];
+  for(const scan of tl){
+    for(const [k,x] of scan.m) last.set(k,x);
+    const key = every==="week" ? weekKey(scan.t) : dayKey(scan.t);
+    if(inMarket(scan.t) && key!==lastKey && !(every==="hold" && done)){
+      lastKey=key; done=true;
+      const cand=[...scan.m.entries()].filter(([,x])=>x[h]>0);
+      cand.sort((a,b)=>pick==="flop" ? a[1][h]-b[1][h] : b[1][h]-a[1][h]);
+      const want=new Map((n>0?cand.slice(0,n):cand).map(([k,x],i)=>[k,{...x,rank:i+1}]));
+      // verkaufen, was nicht mehr dabei ist
+      for(const [k,ps] of [...pos]){ if(want.has(k)) continue;
+        const x=last.get(k), p=x?x.p:ps.p0; cash+=ps.n*p-fee;
+        trades.push({t:scan.t,typ:"Verkauf",sym:k,n:ps.n,p,score:x?x[h]:null,gain:(p/ps.p0-1)*100,held:scan.t-ps.t0}); pos.delete(k); }
+      // auf gleiche Gewichte bringen: Gesamtwert / Anzahl
+      if(want.size){
+        let total=cash; for(const [k,ps] of pos) total+=ps.n*(last.get(k)?.p||ps.p0);
+        const newBuys=[...want.keys()].filter(k=>!pos.has(k)).length;
+        const target=(total-newBuys*fee)/want.size;
+        for(const [k,x] of want){
+          const ps=pos.get(k);
+          if(!ps){ const nn=target/x.p; cash-=nn*x.p+fee; pos.set(k,{n:nn,p0:x.p,t0:scan.t,score0:x[h]});
+            trades.push({t:scan.t,typ:"Kauf",sym:k,n:nn,p:x.p,score:x[h],rank:x.rank}); }
+          else { // bestehende Position nur angleichen, wenn sie mehr als 20 % vom Ziel abweicht (spart Gebühren)
+            const cur=ps.n*x.p, diff=target-cur;
+            if(Math.abs(diff)>0.2*target){ const dn=diff/x.p; cash-=diff+fee; ps.p0=(ps.n*ps.p0+Math.max(0,dn)*x.p)/Math.max(1e-9,ps.n+Math.max(0,dn)); ps.n+=dn;
+              trades.push({t:scan.t,typ:diff>0?"Nachkauf":"Teilverkauf",sym:k,n:Math.abs(dn),p:x.p,score:x[h],rank:x.rank}); }
+          }
+        }
+      }
+    }
+    let v=cash; for(const [k,ps] of pos) v+=ps.n*(last.get(k)?.p||ps.p0);
+    series.push({t:scan.t,v});
+    // Hebel: jede Wertänderung des Depots wird mit lev multipliziert; fällt der Wert auf 0, ist alles weg (Knock-out)
+    const r=prevV>0?v/prevV-1:0; prevV=v; levV=levV>0?Math.max(0,levV*(1+lev*r)):0; levSeries.push({t:scan.t,v:levV});
+  }
+  const ser = lev===1 ? series : levSeries;
+  let peak=-Infinity, maxDD=0; for(const s of ser){ peak=Math.max(peak,s.v); if(peak>0) maxDD=Math.min(maxDD,s.v/peak-1); }
+  const end=ser.length?ser[ser.length-1].v:start;
+  const positions=[...pos].map(([k,ps])=>{ const x=last.get(k), p=x?.p||ps.p0; return {sym:k,n:ps.n,p0:ps.p0,p,t0:ps.t0,score0:ps.score0,score:x?x[h]:null,value:ps.n*p,gain:(p/ps.p0-1)*100}; })
+    .sort((a,b)=>b.value-a.value);
+  return {series:ser, trades, positions, cash, start, end, ret:(end/start-1)*100, maxDD:maxDD*100,
+          from:tl.length?tl[0].t:null, to:tl.length?tl[tl.length-1].t:null, knockedOut:lev>1&&end<=0};
+}
+
+// Trefferquote: Ein Wert pro Aktie und Handelstag (erster Scan in Handelszeit). Verglichen wird, wie sich der Kurs
+// L Handelstage später gegenüber dem Durchschnitt aller Werte entwickelt hat („Mehrrendite“). So zählt nicht,
+// ob der ganze Markt gestiegen ist, sondern ob die Bewertung die besseren Werte herausgepickt hat.
+function hitStats(hist, allow, h="short", lags=[1,3,5,10,20]){
+  const days=new Map();
+  for(const [k,pts] of hist){ if(allow && !allow.has(k)) continue;
+    for(const x of pts){ if(!(x.p>0) || !(x[h]>0) || !inMarket(x.t)) continue;
+      const dk=dayKey(x.t); if(!days.has(dk)) days.set(dk,new Map()); const m=days.get(dk); if(!m.has(k)) m.set(k,x); } }
+  const dks=[...days.keys()].sort((a,b)=>a-b);
+  const out=[];
+  for(const L of lags){
+    const acc={pos:{n:0,hit:0,ex:0},neg:{n:0,hit:0,ex:0},neu:{n:0,ex:0},top:{n:0,ex:0},flop:{n:0,ex:0},starts:0};
+    for(let i=0;i+L<dks.length;i++){
+      const m0=days.get(dks[i]), m1=days.get(dks[i+L]); const rows=[];
+      for(const [k,x0] of m0){ const x1=m1.get(k); if(x1) rows.push({s:x0[h],r:x1.p/x0.p-1}); }
+      if(rows.length<10) continue;
+      acc.starts++;
+      const mkt=rows.reduce((a,b)=>a+b.r,0)/rows.length;
+      for(const w of rows){ const ex=w.r-mkt;
+        if(w.s>=HIT_POS){ acc.pos.n++; acc.pos.ex+=ex; if(ex>0) acc.pos.hit++; }
+        else if(w.s<=HIT_NEG){ acc.neg.n++; acc.neg.ex+=ex; if(ex<0) acc.neg.hit++; }
+        else { acc.neu.n++; acc.neu.ex+=ex; } }
+      rows.sort((a,b)=>b.s-a.s);
+      for(const w of rows.slice(0,5)){ acc.top.n++; acc.top.ex+=w.r-mkt; }
+      for(const w of rows.slice(-5)){ acc.flop.n++; acc.flop.ex+=w.r-mkt; }
+    }
+    const avg=g=>g.n?g.ex/g.n*100:null, rate=g=>g.n?g.hit/g.n*100:null;
+    out.push({L, starts:acc.starts,
+      pos:{n:acc.pos.n,hit:rate(acc.pos),ex:avg(acc.pos)}, neg:{n:acc.neg.n,hit:rate(acc.neg),ex:avg(acc.neg)},
+      neu:{n:acc.neu.n,ex:avg(acc.neu)}, top:{n:acc.top.n,ex:avg(acc.top)}, flop:{n:acc.flop.n,ex:avg(acc.flop)},
+      both:(acc.pos.n+acc.neg.n)?(acc.pos.hit+acc.neg.hit)/(acc.pos.n+acc.neg.n)*100:null});
+  }
+  return {days:dks.length, from:dks.length?dks[0]*864e5:null, to:dks.length?dks[dks.length-1]*864e5:null, lags:out};
+}
+// Wie belastbar ist das? Grobe Einordnung nach Anzahl unabhängiger Handelstage.
+function evidenceLabel(days){ return days<15?["sehr gering","Noch viel zu wenige Tage – Zufall überwiegt. Frühestens nach etwa 3 Monaten aussagekräftig."]
+  : days<60?["gering","Erste Hinweise, aber noch stark vom Zufall geprägt."] : days<180?["mittel","Brauchbarer Hinweis, aber ein einzelnes Marktumfeld kann täuschen."]
+  : ["ordentlich","Über mehrere Monate gemessen – trotzdem keine Garantie für die Zukunft."]; }
+/*DEPOT-END*/
+
+
+/* ================= Hilfsfunktionen ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ymd=d=>d.toISOString().slice(0,10);
+const fmt=(x,d=2)=>x==null||isNaN(x)?"–":Number(x).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=x=>x==null||isNaN(x)?'<span class="mut">–</span>':`<span class="${x>=0?"pos":"neg"}">${x>=0?"+":""}${fmt(x,1)} %</span>`;
+const store={get(k,d){try{const v=localStorage.getItem("mr_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem("mr_"+k,JSON.stringify(v))}catch(e){}}};
+function scoreColor(v){return v>=58?"var(--pos)":v<=42?"var(--neg)":"var(--neu)"}
+function bar(v){return `<div class="sc"><div class="t"><div class="f" style="width:${clamp(v)}%;background:${scoreColor(v)}"></div></div><b style="min-width:24px;text-align:right">${Math.round(v)}</b></div>`}
+function signal(v){
+  if(v>=70) return ["Stark positiv","s5"]; if(v>=58) return ["Positiv","s4"];
+  if(v>42) return ["Neutral","s3"]; if(v>30) return ["Negativ","s2"]; return ["Stark negativ","s1"];
+}
+function confLabel(c){return c>=0.6?["hoch",2]:c>=0.3?["mittel",1]:["niedrig",0]}
+function ago(ts){const h=(Date.now()/1000-ts)/3600; return h<1?"vor <1 Std.":h<24?`vor ${Math.round(h)} Std.`:`vor ${Math.round(h/24)} T.`}
+const CUR=()=>$("cur").value;
+function usdEur(){ return S.fx&&S.fx.usdEur>0?S.fx.usdEur:null; }
+function curSym(){ return CUR()==="EUR"&&usdEur()?"€":"$"; }
+// Betrag in USD -> in gewählter Währung
+function fromUsd(x){ if(x==null||isNaN(x)) return x; return CUR()==="EUR"&&usdEur()?x*usdEur():x; }
+// Betrag in EUR (Krypto) -> in gewählter Währung
+function fromEur(x){ if(x==null||isNaN(x)) return x; return CUR()==="USD"&&usdEur()?x/usdEur():x; }
+function cryptoSym(){ return CUR()==="USD"&&usdEur()?"$":"€"; }
+function money(xUsd,d=2){ return x_fmt(fromUsd(xUsd),d)+" "+curSym(); }
+function x_fmt(x,d){ return fmt(x,d); }
+function cmoney(xEur){ const v=fromEur(xEur); return fmt(v,v!=null&&v<1?4:2)+" "+cryptoSym(); }
+function mcapTxt(m){ if(!m) return "–"; const v=fromUsd(m); return v>=1000?fmt(v/1000,1)+" Mrd. "+curSym():fmt(v,0)+" Mio. "+curSym(); }
+function headline(x){ return $("lang").checked&&x.hd?x.hd:x.h; }
+
+/* ================= Zustand ================= */
+const S = {
+  set: Object.assign({finnhub:"",anthropic:"",search:true,watch:"",demo:false,ghRepo:"LR3108/markt-radar",ghToken:""},store.get("settings",{})),
+  themeBase: store.get("themeBase",{}),
+  stocks: new Map(Object.entries(store.get("stocks",{}))),
+  crypto: store.get("crypto",[]), cryptoNews: [],
+  marketNews: store.get("marketNews",[]),
+  discovered: new Map(Object.entries(store.get("discovered",{}))),
+  themeHeat: store.get("themeHeat",{}),
+  fx: store.get("fx",null),
+  running:false, stop:false, lastScan: store.get("lastScan",0), ai:{}
+};
+const H = ()=>$("horizon").value;
+function themeBase(id){ const t=THEMES.find(x=>x.id===id); return S.themeBase[id]??t.base; }
+function persist(){
+  const o={}; for(const [k,v] of S.stocks) o[k]=v;
+  store.set("stocks",o); store.set("crypto",S.crypto); store.set("marketNews",S.marketNews.slice(0,150));
+  store.set("discovered",Object.fromEntries(S.discovered)); store.set("themeHeat",S.themeHeat); store.set("lastScan",S.lastScan); store.set("fx",S.fx);
+}
+
+/* ================= API: Finnhub (gedrosselt) ================= */
+let lastCall=0;
+async function fh(path,params={}){
+  if(!S.set.finnhub) throw new Error("Kein Finnhub-Schlüssel hinterlegt (Einstellungen).");
+  for(let attempt=0;attempt<4;attempt++){
+    const wait = lastCall+1100-Date.now(); if(wait>0) await sleep(wait);
+    lastCall=Date.now();
+    const qs=new URLSearchParams({...params,token:S.set.finnhub}).toString();
+    let res;
+    try{ res=await fetch(`https://finnhub.io/api/v1/${path}?${qs}`); }
+    catch(e){ throw new Error("Netzwerkfehler – bitte Internetverbindung prüfen und die Datei direkt im Browser öffnen."); }
+    if(res.status===429){ setProg(null,"Abfragelimit erreicht – warte 15 Sekunden…"); await sleep(15000); continue; }
+    if(res.status===401||res.status===403) throw new Error("Finnhub lehnt den Schlüssel ab oder der Endpunkt ist im Gratis-Tarif nicht enthalten.");
+    if(!res.ok) throw new Error("Finnhub-Fehler "+res.status);
+    return res.json();
+  }
+  throw new Error("Abfragelimit dauerhaft überschritten.");
+}
+async function cached(key,ttlH,fn){
+  const c=store.get("c_"+key,null);
+  if(c && Date.now()-c.t < ttlH*3600e3) return c.v;
+  try{ const v=await fn(); store.set("c_"+key,{t:Date.now(),v}); return v; }
+  catch(e){ if(c) return c.v; throw e; }
+}
+
+/* ================= Aktienanalyse ================= */
+async function analyzeStock(ticker){
+  ticker=ticker.toUpperCase().trim();
+  const profile = await cached("p_"+ticker,24,()=>fh("stock/profile2",{symbol:ticker}));
+  const metricR = await cached("m_"+ticker,12,()=>fh("stock/metric",{symbol:ticker,metric:"all"}));
+  const quote = await fh("quote",{symbol:ticker});
+  const now=new Date(), from=new Date(Date.now()-14*864e5);
+  const news = await fh("company-news",{symbol:ticker,from:ymd(from),to:ymd(now)});
+  if(!quote || !quote.c){ if(!profile || !profile.name) throw new Error(ticker+": unbekannter Ticker oder keine Kursdaten."); }
+  const m=(metricR&&metricR.metric)||{};
+  const r={ t:ticker, name:profile.name||ticker, industry:profile.finnhubIndustry||"", country:profile.country||"", mcap:profile.marketCapitalization||0,
+    web:profile.weburl||"", exch:profile.exchange||"",
+    q:{c:quote.c,dp:quote.dp},
+    m:{r13:m["13WeekPriceReturnDaily"],r26:m["26WeekPriceReturnDaily"],r52:m["52WeekPriceReturnDaily"],hi:m["52WeekHigh"],lo:m["52WeekLow"],beta:m.beta},
+    arts:prepArticles(news,ticker,profile.name), updated:Date.now() };
+  r.themes=themesFor(ticker,r.industry);
+  S.stocks.set(ticker,r);
+  return r;
+}
+
+function scoreStock(r,h=H()){ return scoreStockP(r,h,S.themeHeat,themeBase); }
+/* ================= Marktnachrichten: Entdecken + Themen-Hitze ================= */
+async function loadMarketNews(){
+  const a=await fh("news",{category:"general"});
+  let b=[]; try{ b=await fh("news",{category:"merger"}); }catch(e){}
+  const all=[...(a||[]),...(b||[])];
+  S.marketNews=all.map(x=>({h:x.headline,s:(x.summary||"").slice(0,300),src:x.source,url:x.url,dt:x.datetime,rel:x.related||""}));
+  processMarketNews();
+}
+function processMarketNews(){
+  const a=marketAnalysis(S.marketNews);
+  S.discovered=new Map(a.discovered); S.themeHeat=a.heat;
+}
+/* ================= Scan ================= */
+function universeList(){
+  const u=$("universe").value;
+  if(u==="all"){ return Object.keys(KNOWN); }
+  if(u==="watch"){ return S.set.watch.split(/[,;\s]+/).map(s=>s.trim().toUpperCase()).filter(Boolean); }
+  if(u==="disc"){ return [...S.discovered.keys()]; }
+  if(u==="analyzed"){ return [...S.stocks.keys()]; }
+  const t=THEMES.find(x=>x.id===u); return t?t.t:[];
+}
+function setProg(frac,txt){ if(frac!=null) $("progFill").style.width=(frac*100)+"%"; if(txt) $("progTxt").textContent=txt; }
+async function loadFx(){
+  for(const u of ["https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR","https://api.frankfurter.app/latest?from=USD&to=EUR"]){
+    try{ const r=await fetch(u); if(!r.ok) continue; const j=await r.json(); const v=j.rates&&j.rates.EUR;
+      if(v){ S.fx={usdEur:v,date:j.date,src:"EZB-Referenzkurs"}; store.set("fx",S.fx); return true; } }catch(e){}
+  }
+  return false;
+}
+function fxInfo(){ $("cur").title=S.fx?`1 $ = ${fmt(S.fx.usdEur,4)} € (${S.fx.src||"Wechselkurs"}, ${S.fx.date||""})`:"Noch kein Wechselkurs geladen – Anzeige in Dollar"; }
+async function runScan(){
+  if(S.running) return;
+  if(S.set.demo){ loadDemo(); return; }
+  if(!S.set.finnhub){ setProg(0,"Bitte zuerst unter „Einstellungen“ einen kostenlosen Finnhub-Schlüssel eintragen – oder den Demo-Modus aktivieren."); return; }
+  S.running=true; S.stop=false; $("scanBtn").disabled=true; $("stopBtn").disabled=false;
+  try{
+    try{ await loadFx(); }catch(e){}
+    setProg(0,"Lade allgemeine Marktnachrichten …");
+    try{ await loadMarketNews(); }catch(e){ setProg(0,"Marktnachrichten: "+e.message); }
+    const list=universeList();
+    if(!list.length){ setProg(0,"Keine Ticker in dieser Auswahl."+($("universe").value==="watch"?" Watchlist unter Einstellungen pflegen.":"")); return; }
+    let done=0, errs=0;
+    const est=Math.ceil(list.length*2.5*1.1/60);
+    for(const t of list){
+      if(S.stop) break;
+      setProg(done/list.length,`Analysiere ${t} (${done+1}/${list.length}) · ca. ${Math.max(1,Math.round(est*(1-done/list.length)))} Min. verbleibend`);
+      try{ await analyzeStock(t); }catch(e){ errs++; console.warn(t,e.message); }
+      done++;
+      if(done%3===0){ renderStocks(); persist(); }
+    }
+    S.lastScan=Date.now(); persist();
+    setProg(1,`${S.stop?"Abgebrochen":"Fertig"}: ${done} Werte geprüft${errs?`, ${errs} ohne Daten`:""} · ${new Date().toLocaleTimeString("de-DE")}`);
+  } finally {
+    S.running=false; $("scanBtn").disabled=false; $("stopBtn").disabled=true; renderAll();
+  }
+}
+async function runSingle(){
+  const t=$("single").value.trim().toUpperCase(); if(!t) return;
+  if(S.set.demo){ openStock(t); return; }
+  if(!S.set.finnhub){ setProg(0,"Bitte zuerst einen Finnhub-Schlüssel eintragen (Einstellungen)."); return; }
+  setProg(null,`Analysiere ${t} …`);
+  try{ await analyzeStock(t); persist(); renderAll(); setProg(null,`${t} analysiert.`); openStock(t); }
+  catch(e){ setProg(null,e.message); }
+}
+
+/* ================= Krypto ================= */
+async function loadCrypto(){
+  if(S.set.demo){ loadDemo(); return; }
+  $("cProg").textContent="Lade Kurse von CoinGecko …";
+  try{
+    const res=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&order=market_cap_desc&per_page=120&page=1&price_change_percentage=24h,7d,30d");
+    if(!res.ok) throw new Error("CoinGecko-Fehler "+res.status+(res.status===429?" (zu viele Abfragen, kurz warten)":""));
+    const data=await res.json();
+    S.crypto=cleanCoins(data);
+    if(S.set.finnhub){
+      $("cProg").textContent="Lade Krypto-Nachrichten …";
+      try{ const n=await fh("news",{category:"crypto"}); S.cryptoNews=(n||[]).map(x=>({h:x.headline,s:(x.summary||"").slice(0,300),src:x.source,url:x.url,dt:x.datetime})); store.set("cryptoNews",S.cryptoNews); }
+      catch(e){ console.warn(e); }
+    }
+    matchCryptoNews(); persist();
+    $("cProg").textContent=`${S.crypto.length} Coins geladen · ${new Date().toLocaleTimeString("de-DE")}`+(S.set.finnhub?"":" · ohne Finnhub-Schlüssel nur Kursdynamik");
+  }catch(e){ $("cProg").textContent=e.message; }
+  renderCrypto();
+}
+function matchCryptoNews(){ for(const c of S.crypto) c.arts=cryptoArticles(c,S.cryptoNews); }
+function scoreCrypto(c,h=H()){ return scoreCryptoP(c,h); }
+/* ================= Darstellung ================= */
+function renderAll(){ fxInfo(); renderUniverse(); renderStocks(); renderCrypto(); renderThemes(); if(typeof renderDepot==="function") renderDepot(); }
+function renderUniverse(){
+  const sel=$("universe"), cur=sel.value||"all";
+  sel.innerHTML=`<option value="all">Bekannte Namen (${Object.keys(KNOWN).length} Werte)</option>`+
+   `<option value="watch">Meine Watchlist</option><option value="disc">In den Nachrichten entdeckt (${S.discovered.size})</option><option value="analyzed">Bereits analysierte neu laden (${S.stocks.size})</option>`+
+   THEMES.map(t=>`<option value="${t.id}">Thema: ${esc(t.name)} (${t.t.length})</option>`).join("");
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:"all";
+}
+/* ---------- Namen, Bereiche, Favoriten ---------- */
+const LEGAL=/,?\s+(incorporated|inc\.?|corporation|corp\.?|company|co\.?|holdings?|ltd\.?|limited|plc|n\.?v\.?|s\.?a\.?|a\/s|ag|se|group|technologies|platforms|class [a-c])(?=\s|,|$)\.?/gi;
+function dispName(r){ return KNOWN[r.t]?.[0] || String(r.name||r.t).replace(LEGAL,"").replace(/\s{2,}/g," ").trim() || r.t; }
+function sectorLabel(r){ const k=KNOWN[r.t]; return k?SECTORS[k[1]]:(r.industry||""); }
+function ipoInfo(t){ const k=KNOWN[t]; return k&&k[3]?{date:k[3],price:k[4]}:null; }
+function isNew(t){ const i=ipoInfo(t); return !!i && (Date.now()-Date.parse(i.date))<183*864e5; }
+function watchSet(){ return new Set(String(S.set.watch||"").split(/[,;\s]+/).map(x=>x.trim().toUpperCase()).filter(Boolean)); }
+function isRelevant(r){ return !!KNOWN[r.t] || r.src==="watchlist" || watchSet().has(r.t) || (r.mcap||0)>=100000; }  // sonst nur Firmen ab 100 Mrd. $ Börsenwert
+S.favs=new Set(store.get("favs",[]));
+function toggleFav(t){ S.favs.has(t)?S.favs.delete(t):S.favs.add(t); store.set("favs",[...S.favs]); renderStocks(); document.querySelectorAll(`#modal .star[data-fav="${CSS.escape(t)}"]`).forEach(st=>st.classList.toggle("on",S.favs.has(t))); }
+function starBtn(t){ return `<button class="star${S.favs.has(t)?" on":""}" data-fav="${esc(t)}" title="Als Favorit merken">★</button>`; }
+const norm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9.]+/g," ").trim();
+function searchKeys(r){ const k=KNOWN[r.t]; return [r.t,dispName(r),r.name,...(k?k[2]:[])].map(norm); }
+function matchScore(keys,q){
+  if(!q) return 0; let best=0;
+  keys.forEach((k,i)=>{ if(!k) return;
+    if(k===q) best=Math.max(best,i===0?100:95);
+    else if(k.startsWith(q)) best=Math.max(best,i===0?85:80);
+    else if(k.split(" ").some(w=>w.startsWith(q))) best=Math.max(best,70);
+    else if(q.length>=3&&k.includes(q)) best=Math.max(best,50); });
+  return best;
+}
+/* ---------- Kategorien ---------- */
+S.cat=store.get("cat","all");
+function catMatch(r,id){ if(id==="all") return true; if(id==="fav") return S.favs.has(r.t); if(id==="new") return isNew(r.t); if(id==="watch") return watchSet().has(r.t)||r.src==="watchlist"; return KNOWN[r.t]?.[1]===id; }
+function renderCats(){
+  const list=[...S.stocks.values()].filter(r=>!$("onlyKnown").checked||isRelevant(r));
+  const ids=[["all","Alle"],["fav","★ Favoriten"],["new","Neu an der Börse"],...(watchSet().size?[["watch","Watchlist"]]:[]),...Object.entries(SECTORS)];
+  if(!ids.some(([id])=>id===S.cat)) S.cat="all";
+  $("cats").innerHTML=ids.map(([id,l])=>{const n=list.filter(r=>catMatch(r,id)).length; if(n===0&&!["all","fav",S.cat].includes(id)) return ""; return `<button data-cat="${id}" class="${S.cat===id?"on":""}">${esc(l)}<small>${n}</small></button>`}).join("");
+}
+/* ---------- Hauptgrund in einfachen Worten ---------- */
+function whyTxt(s){
+  const d=[[s.news,"gute Nachrichtenlage","schlechte Nachrichtenlage"],[s.mom,"Kurs im Aufwind","Kurs unter Druck"],[s.theme,"starkes Zukunftsthema","schwaches Zukunftsthema"]]
+    .map(([v,p,n])=>({txt:v>=58?p:v<=42?n:null,dev:Math.abs(v-50)})).filter(x=>x.txt).sort((a,b)=>b.dev-a.dev);
+  return d.length?d.slice(0,2).map(x=>x.txt).join(", "):"gemischte Lage";
+}
+function rankedStocks(){
+  const h=H(), mc=+$("minConf").value, sb=$("sortBy").value, ok=$("onlyKnown").checked, q=norm($("q").value);
+  let arr=[...S.stocks.values()].filter(r=>(!ok||isRelevant(r)||q) && catMatch(r,S.cat)).map(r=>({r,s:scoreStock(r,h),m:matchScore(searchKeys(r),q)}));
+  arr=arr.filter(x=>confLabel(x.s.conf)[1]>=mc && (!q || x.m>0));
+  if(sb==="name") return arr.sort((a,b)=>dispName(a.r).localeCompare(dispName(b.r),"de"));
+  const key={total:x=>x.s.total,news:x=>x.s.news,mom:x=>x.s.mom,theme:x=>x.s.theme,dp:x=>x.r.q.dp||0,mcap:x=>x.r.mcap||0,delta:x=>scoreDelta(x.r.t)??-999}[sb]||(x=>x.s.total);
+  return arr.sort((a,b)=>key(b)-key(a));
+}
+function li(x,val,col){ return `<div class="li" data-t="${esc(x.r.t)}"><span>${esc(dispName(x.r))} <span class="mut">${esc(x.r.t)}</span></span><b style="color:${col}">${val}</b></div>`; }
+function renderStocks(){
+  renderCats();
+  const arr=rankedStocks(), sub=$("showSub").checked, q=$("q").value.trim();
+  const base=[...S.stocks.values()].filter(r=>!$("onlyKnown").checked||isRelevant(r));
+  $("countTxt").textContent=S.stocks.size?`${arr.length} von ${base.length} Werten${S.stocks.size>base.length?` (${S.stocks.size-base.length} Spezialwerte ausgeblendet)`:""}`:"";
+  if(!S.stocks.size){
+    $("stockTable").innerHTML=`<div class="empty">Noch keine Daten. ${ghOn()?"Klicke oben auf <b>Aktualisieren</b> oder <b>Neu scannen</b>.":S.set.finnhub||S.set.demo?"Öffne unten <b>Weitere Werkzeuge</b> und klicke auf <b>Scan starten</b>.":"Trage unter <b>Einstellungen</b> den GitHub-Zugang ein (empfohlen) – oder einen Finnhub-Schlüssel bzw. aktiviere den Demo-Modus."}</div>`;
+    $("stockCards").innerHTML=""; return;
+  }
+  if(!arr.length){
+    $("stockTable").innerHTML=`<div class="empty">${q?`Keine Aktie zu „${esc(q)}“ in dieser Auswahl gefunden. Tipp: In der Suche oben siehst du Vorschläge – auch zum Hinzufügen neuer Werte.`:S.cat==="fav"?"Noch keine Favoriten. Klicke in der Liste auf den Stern ★ neben einer Aktie, um sie hier zu sammeln.":"Keine Werte in dieser Auswahl."}</div>`;
+  } else {
+  $("stockTable").innerHTML=`<table><thead><tr><th></th><th>#</th><th>Unternehmen</th><th class="num">Kurs</th><th class="num">Heute</th><th>Bewertung</th><th>Signal</th><th class="hide-m">Hauptgrund</th>${sub?`<th class="hide-m">Nachrichten</th><th class="hide-m">Dynamik</th><th class="hide-m">Zukunft</th><th class="num hide-m">Meld.</th>`:""}</tr></thead><tbody>`+
+   arr.map((x,i)=>{const r=x.r,s=x.s,[sl,sc]=signal(s.total),[cl]=confLabel(s.conf);
+    return `<tr data-t="${esc(r.t)}"><td>${starBtn(r.t)}</td><td class="mut">${i+1}</td><td class="nm"><b>${esc(dispName(r))} <span class="mut">${esc(r.t)}</span>${isNew(r.t)?'<span class="newb">neu</span>':""}</b><small>${esc(sectorLabel(r)||"–")}</small></td>
+    <td class="num">${money(r.q.c)}</td><td class="num">${pct(r.q.dp)}</td><td>${bar(s.total)}${deltaHtml(r.t)}</td>
+    <td><span class="pill ${sc}">${sl}</span><span class="subc">Datenbasis ${cl}</span></td><td class="why hide-m">${esc(whyTxt(s))}</td>
+    ${sub?`<td class="hide-m">${bar(s.news)}</td><td class="hide-m">${bar(s.mom)}</td><td class="hide-m">${bar(s.theme)}</td><td class="num mut hide-m">${r.arts.length}</td>`:""}</tr>`}).join("")+`</tbody></table>`;
+  }
+  // Übersichtskarten (immer über alle angezeigten Werte, unabhängig von Suche/Kategorie)
+  const all=base.map(r=>({r,s:scoreStock(r)}));
+  const hl={short:"1–4 Wochen",mid:"1–6 Monate",long:"1–3 Jahre"}[H()];
+  const top=[...all].sort((a,b)=>b.s.total-a.s.total).slice(0,5);
+  const withDp=all.filter(x=>x.r.q&&x.r.q.dp!=null&&!isNaN(x.r.q.dp));
+  const up=[...withDp].sort((a,b)=>b.r.q.dp-a.r.q.dp).slice(0,5), dn=[...withDp].sort((a,b)=>a.r.q.dp-b.r.q.dp).slice(0,5);
+  const pc=v=>`${v>=0?"+":""}${fmt(v,1)} %`;
+  $("stockCards").innerHTML=
+   `<div class="card"><h3>Top 5 · ${hl}</h3>${top.map(x=>li(x,Math.round(x.s.total),scoreColor(x.s.total))).join("")}</div>`+
+   `<div class="card"><h3>Größte Gewinner heute</h3>${up.map(x=>li(x,pc(x.r.q.dp),x.r.q.dp>=0?"var(--pos)":"var(--neg)")).join("")}</div>`+
+   `<div class="card"><h3>Größte Verlierer heute</h3>${dn.map(x=>li(x,pc(x.r.q.dp),x.r.q.dp>=0?"var(--pos)":"var(--neg)")).join("")}</div>`+
+   `<div class="card"><h3>Neu an der Börse</h3>${Object.keys(KNOWN).filter(isNew).map(t=>{const r=S.stocks.get(t), i=ipoInfo(t);
+      const since=r&&r.q.c&&i.price?(r.q.c/i.price-1)*100:null;
+      return `<div class="li" data-t="${esc(t)}" title="Börsengang am ${new Date(i.date).toLocaleDateString("de-DE")} zu ${fmt(i.price,0)} $"><span>${esc(KNOWN[t][0])} <span class="mut">${esc(t)}</span></span>${since!=null?`<b class="${since>=0?"pos":"neg"}">${pc(since)} <span class="mut" style="font-weight:400">seit Start</span></b>`:'<span class="mut">noch keine Kurse</span>'}</div>`}).join("")||'<span class="mut">Keine Neulinge.</span>'}
+    ${S.lastScan?`<div class="mut" style="margin-top:6px;font-size:12px">Stand: ${new Date(S.lastScan).toLocaleString("de-DE")}</div>`:""}</div>`;
+}
+/* ---------- Suchleiste mit Vorschlägen ---------- */
+const NOT_LISTED=[
+ [/^(open ?ai|chat ?gpt|gpt)/,"OpenAI (ChatGPT) ist nicht an der Börse. Größter Anteilseigner ist Microsoft (MSFT)."],
+ [/^(mistral|deepseek|perplexity|bytedance|tiktok|stripe|databricks|revolut|klarna|n26)/,"Dieses Unternehmen ist (noch) nicht an einer US-Börse gelistet."],
+ [/^(siemens|rheinmetall|mercedes|bmw|volkswagen|vw|porsche|allianz|basf|bayer|adidas|puma|telekom|deutsche telekom|infineon|deutsche bank|commerzbank|munich re|munchener ruck|eon|e on|rwe|lufthansa|zalando|hensoldt|renk)/,"Deutsche Börsenwerte deckt der kostenlose Datenzugang (Finnhub) nicht ab. SAP geht über die US-Notierung."]
+];
+let suggIdx=-1, suggItems=[];
+function suggest(){
+  const raw=$("q").value.trim(), q=norm(raw), box=$("sugg");
+  if(!q){ box.classList.remove("on"); suggItems=[]; return; }
+  const items=[], seen=new Set();
+  for(const r of S.stocks.values()){ const m=matchScore(searchKeys(r),q); if(m){ seen.add(r.t); items.push({kind:"s",id:r.t,m:m+(isRelevant(r)?5:0)}); } }
+  for(const [t,k] of Object.entries(KNOWN)) if(!seen.has(t)){ const m=matchScore([t,k[0],...k[2]].map(norm),q); if(m) items.push({kind:"k",id:t,m}); }
+  for(const c of S.crypto){ const m=matchScore([c.sym,c.name,c.id].map(norm),q); if(m) items.push({kind:"c",id:c.id,m:m-(c.rank>30?8:0)}); }
+  items.sort((a,b)=>b.m-a.m); suggItems=items.slice(0,8); suggIdx=suggItems.length?0:-1;
+  const h=H();
+  let html=suggItems.map((x,i)=>{
+    const act=i===suggIdx?" act":"";
+    if(x.kind==="c"){ const c=S.crypto.find(y=>y.id===x.id), s=scoreCrypto(c,h), [sl,sc]=signal(s.total);
+      return `<div class="it${act}" data-i="${i}"><div class="nm"><b>${esc(c.name)}</b> <span class="mut">${esc(c.sym)}</span><small>Krypto · Rang ${c.rank??"–"}</small></div><span class="num">${cmoney(c.price)}</span><span class="pill ${sc}">${sl}</span></div>`; }
+    if(x.kind==="k") return `<div class="it${act}" data-i="${i}"><div class="nm"><b>${esc(KNOWN[x.id][0])}</b> <span class="mut">${esc(x.id)}</span><small>${esc(SECTORS[KNOWN[x.id][1]])} · noch keine Daten, kommt mit dem nächsten Scan</small></div></div>`;
+    const r=S.stocks.get(x.id), s=scoreStock(r,h), [sl,sc]=signal(s.total);
+    return `<div class="it${act}" data-i="${i}">${starBtn(r.t)}<div class="nm"><b>${esc(dispName(r))}</b> <span class="mut">${esc(r.t)}</span>${isNew(r.t)?'<span class="newb">neu</span>':""}<small>${esc(sectorLabel(r)||"Aktie")}</small></div><span class="num">${money(r.q.c)} ${pct(r.q.dp)}</span><span class="pill ${sc}">${sl}</span></div>`;
+  }).join("");
+  const nl=NOT_LISTED.find(([re])=>re.test(q));
+  if(nl) html+=`<div class="hint">ℹ️ ${esc(nl[1])}</div>`;
+  const tk=raw.toUpperCase();
+  // „Hinzufügen“ nur anbieten, wenn wie ein Börsenkürzel getippt (Großbuchstaben) oder sonst nichts passt
+  const looksTicker=/^[A-Z]{1,5}(\.[A-Z])?$/.test(tk) && (raw===raw.toUpperCase() || !suggItems.length);
+  if(looksTicker && !S.stocks.has(tk) && !KNOWN[tk] && !nl)
+    html+=`<div class="it" data-add="${esc(tk)}"><div class="nm"><b>„${esc(tk)}“ als Ticker hinzufügen</b><small>${S.set.finnhub?"Wird sofort analysiert.":ghOn()?"Kommt auf deine Watchlist und wird ab dem nächsten Scan mitgeprüft.":"Benötigt GitHub-Zugang oder Finnhub-Schlüssel (Einstellungen)."}</small></div></div>`;
+  else if(!suggItems.length && !nl) html+=`<div class="hint">Nichts gefunden. Tipp: das Börsenkürzel (Ticker) eingeben, z. B. <b>PLTR</b> – das findest du bei Google mit „Name + Aktie“.</div>`;
+  box.innerHTML=html; box.classList.toggle("on",!!html);
+}
+function pickSugg(i){
+  const x=suggItems[i]; if(!x) return;
+  $("sugg").classList.remove("on");
+  if(x.kind==="c"){ openCrypto(x.id); return; }
+  openStock(x.id);
+}
+function moveSugg(d){ if(!suggItems.length) return; suggIdx=(suggIdx+d+suggItems.length)%suggItems.length; document.querySelectorAll("#sugg .it[data-i]").forEach(el=>el.classList.toggle("act",+el.dataset.i===suggIdx)); }
+/* ---------- Ticker zur Watchlist auf GitHub hinzufügen ---------- */
+async function addTicker(t){
+  t=t.toUpperCase().trim(); $("sugg").classList.remove("on");
+  if(!/^[A-Z]{1,5}(\.[A-Z])?$/.test(t)){ setProg(null,"Ungültiges Börsenkürzel."); return; }
+  if(S.set.finnhub){ $("single").value=t; return runSingle(); }
+  if(!ghOn()){ setProg(null,"Zum Hinzufügen bitte unter „Einstellungen“ den GitHub-Zugang eintragen."); show("settings"); return; }
+  setProg(null,`Füge ${t} zur Watchlist hinzu …`);
+  try{
+    const res=await gh("contents/config.json"); if(!res.ok) throw new Error("config.json nicht lesbar (GitHub "+res.status+").");
+    const j=await res.json();
+    const cfg=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));
+    cfg.watchlist=[...new Set([...(cfg.watchlist||[]),t])];
+    const body=JSON.stringify(cfg,null,2)+"\n";
+    const put=await gh("contents/config.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Watchlist: ${t} hinzugefügt`,content:btoa(unescape(encodeURIComponent(body))),sha:j.sha})});
+    if(!put.ok) throw new Error(put.status===403||put.status===404?"Dein GitHub-Token darf nur lesen. Zum Hinzufügen beim Token „Contents: Read and write“ einstellen (Link unter Einstellungen).":"Speichern fehlgeschlagen (GitHub "+put.status+").");
+    const w=watchSet(); w.add(t); S.set.watch=[...w].join(", "); store.set("settings",S.set); $("kWatch").value=S.set.watch;
+    setProg(null,`${t} steht jetzt auf deiner Watchlist. Starte den Scan …`);
+    await runGitHubScan();
+  }catch(e){ setProg(null,String(e.message).startsWith("Failed")?"GitHub nicht erreichbar.":e.message); }
+}
+function renderCrypto(){
+  const f=$("cfilter").value.toLowerCase(), h=H();
+  if(!S.crypto.length){ $("cryptoTable").innerHTML=`<div class="empty">Klicke auf <b>Krypto-Daten laden</b>. Für Kurse ist kein Schlüssel nötig.</div>`; $("cryptoCards").innerHTML=""; return; }
+  const lim=$("cAll").checked||f?999:30;
+  const arr=S.crypto.filter(c=>(c.rank??999)<=lim).map(c=>({c,s:scoreCrypto(c,h)})).filter(x=>!f||(x.c.name+" "+x.c.sym).toLowerCase().includes(f)).sort((a,b)=>b.s.total-a.s.total);
+  $("cryptoTable").innerHTML=`<table><thead><tr><th>#</th><th>Coin</th><th class="num">Kurs</th><th class="num">24 Std.</th><th class="num">7 T.</th><th class="num hide-m">30 T.</th><th class="hide-m">Nachrichten</th><th class="hide-m">Dynamik</th><th class="hide-m">Zukunft</th><th>Gesamt</th><th>Signal</th><th>Datenbasis</th></tr></thead><tbody>`+
+   arr.map((x,i)=>{const c=x.c,s=x.s,[sl,sc]=signal(s.total),[cl]=confLabel(s.conf);
+   return `<tr data-c="${esc(c.id)}"><td class="mut">${i+1}</td><td class="nm"><b>${esc(c.name)} <span class="mut">${esc(c.sym)}</span></b><small>Rang ${c.rank??"–"} · ${esc(CRYPTO_THEME[c.id]?.[0]||"Sonstige")}</small></td>
+   <td class="num">${cmoney(c.price)}</td><td class="num">${pct(c.p24)}</td><td class="num">${pct(c.p7)}</td><td class="num hide-m">${pct(c.p30)}</td>
+   <td class="hide-m">${bar(s.news)}</td><td class="hide-m">${bar(s.mom)}</td><td class="hide-m">${bar(s.theme)}</td><td>${bar(s.total)}</td><td><span class="pill ${sc}">${sl}</span></td><td class="conf">${cl}</td></tr>`}).join("")+`</tbody></table>`;
+  const top=arr.slice(0,5), news=[...arr].filter(x=>(x.c.arts||[]).length).sort((a,b)=>(b.c.arts.length)-(a.c.arts.length)).slice(0,5);
+  $("cryptoCards").innerHTML=`<div class="card"><h3>Top 5 Krypto</h3>${top.map(x=>`<div class="li" data-c="${esc(x.c.id)}"><span>${esc(x.c.name)}</span><b style="color:${scoreColor(x.s.total)}">${Math.round(x.s.total)}</b></div>`).join("")}</div>`+
+   `<div class="card"><h3>Meiste Nachrichten</h3>${news.length?news.map(x=>`<div class="li" data-c="${esc(x.c.id)}"><span>${esc(x.c.name)}</span><span class="mut">${x.c.arts.length} Meld.</span></div>`).join(""):'<span class="mut">Benötigt Finnhub-Schlüssel.</span>'}</div>`+
+   `<div class="card"><h3>Hinweis</h3><span class="mut">Krypto schwankt deutlich stärker als Aktien. Meme-Coins haben bewusst ein niedriges Zukunftspotenzial.</span></div>`;
+}
+function renderThemes(){
+  $("themeGrid").innerHTML=THEMES.map(t=>{const h=S.themeHeat[t.id];
+    return `<div class="theme"><h4>${esc(t.name)}</h4>
+    <div class="mut" style="font-size:12.5px">Grund-Potenzial: <b id="tb_${t.id}" style="color:var(--text)">${themeBase(t.id)}</b>
+    <input type="range" min="0" max="100" value="${themeBase(t.id)}" data-tb="${t.id}" style="width:100%"></div>
+    <div class="mut" style="font-size:12.5px;margin:4px 0">Nachrichten-Hitze: ${h?`<b style="color:${scoreColor(h.heat)}">${Math.round(h.heat)}</b> (${h.cnt} Meldungen, Stimmung ${h.avg>=0?"+":""}${fmt(h.avg,2)})`:"noch kein Scan"}</div>
+    <div class="chips">${t.t.map(x=>`<span data-t="${x}" title="${x}">${esc(KNOWN[x]?.[0]||x)}${S.stocks.has(x)?` · <b>${Math.round(scoreStock(S.stocks.get(x)).total)}</b>`:""}</span>`).join("")}</div></div>`}).join("");
+}
+
+/* ================= Detailansicht ================= */
+function artList(arts){
+  const a=[...arts].sort((x,y)=>(y._w||0)*Math.abs(y.sent)-(x._w||0)*Math.abs(x.sent)).slice(0,15);
+  if(!a.length) return `<p class="mut">Keine Meldungen in den letzten 14 Tagen gefunden.</p>`;
+  return a.map(x=>{const cls=x.sent>0.15?"s4":x.sent<-0.15?"s2":"s3", d=x.sent>0.15?"positiv":x.sent<-0.15?"negativ":"neutral", sv=x.sev>=3?"hoch":x.sev>=2?"mittel":"gering";
+   return `<div class="art"><div class="tag ${cls}">${d}<br>Schwere: ${sv}</div><div><div class="h">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.h)}">${esc(headline(x))}</a>`:`<span title="${esc(x.h)}">${esc(headline(x))}</span>`}</div>
+   <div class="m">${esc(x.src)} · ${x.dt?ago(x.dt):""}${x.tags&&x.tags.length?" · erkannt: "+x.tags.map(esc).join(", "):""}</div></div></div>`}).join("");
+}
+function openStock(t){
+  const r=S.stocks.get(t);
+  if(!r){
+    const k=KNOWN[t];
+    $("modal").innerHTML=`<button class="close" data-close>×</button><h2>${esc(k?k[0]:t)} <span class="mut">${esc(t)}</span></h2>
+     <p>Für diesen Wert liegen noch keine Daten vor.${k?" Er gehört zu den bekannten Namen und ist beim nächsten automatischen Scan dabei."+(k[3]&&Date.now()-Date.parse(k[3])<10*864e5?" Bei ganz frischen Börsengängen haben die Datenanbieter manchmal noch ein paar Tage Lücken.":""):""}</p>
+     ${k?"":`<button class="b p" data-add="${esc(t)}">${S.set.finnhub?"Jetzt analysieren":"Zur Watchlist hinzufügen"}</button>`}`;
+    $("ov").classList.add("on"); return;
+  }
+  const s=scoreStock(r), [sl,sc]=signal(s.total), [cl]=confLabel(s.conf);
+  const hl={short:"1–4 Wochen",mid:"1–6 Monate",long:"1–3 Jahre"}[H()];
+  const ipo=ipoInfo(t);
+  $("modal").innerHTML=`<button class="close" data-close>×</button>
+   <h2>${starBtn(r.t)} ${esc(dispName(r))} <span class="mut">${esc(r.t)}</span>${isNew(r.t)?'<span class="newb">neu an der Börse</span>':""}</h2>
+   <div class="mut">${[esc(r.name),esc(sectorLabel(r)||""),esc(r.country||""),esc(r.exch||""),r.mcap?"Marktwert "+mcapTxt(r.mcap):"",r.web?`<a href="${esc(r.web)}" target="_blank" rel="noopener">Website</a>`:""].filter(Boolean).join(" · ")}</div>
+   <div class="grid3">
+    <div class="kv"><div class="k">Gesamtbewertung (${hl})</div><div class="v" style="color:${scoreColor(s.total)}">${Math.round(s.total)} <span class="pill ${sc}" style="font-size:12px;vertical-align:middle">${sl}</span></div><div class="k">Datenbasis: ${cl} · ${esc(whyTxt(s))}</div></div>
+    <div class="kv"><div class="k">Kurs</div><div class="v">${money(r.q.c)} ${pct(r.q.dp)}</div><div class="k">${ipo&&ipo.price?`Ausgabepreis ${money(ipo.price)} am ${new Date(ipo.date).toLocaleDateString("de-DE")} · seit Start ${r.q.c?pct((r.q.c/ipo.price-1)*100):"–"}`:`52 W: ${money(r.m.lo)} – ${money(r.m.hi)} · Beta ${fmt(r.m.beta,2)}`}</div></div>
+    <div class="kv"><div class="k">Rendite 3 / 6 / 12 Monate</div><div class="v" style="font-size:15px">${pct(r.m.r13)} · ${pct(r.m.r26)} · ${pct(r.m.r52)}</div>${ipo&&r.m.r13==null?'<div class="k">Noch zu kurz an der Börse für Langzeitwerte.</div>':""}</div>
+   </div>
+   <div class="grid3">
+    <div class="kv"><div class="k">Nachrichtenlage</div>${bar(s.news)}</div>
+    <div class="kv"><div class="k">Kursdynamik</div>${bar(s.mom)}</div>
+    <div class="kv"><div class="k">Zukunftspotenzial ${r.themes.length?"("+r.themes.map(id=>esc(THEMES.find(x=>x.id===id).name.split(" (")[0])).join(", ")+")":""}</div>${bar(s.theme)}</div>
+   </div>
+   <div id="histBox">${histHtml(r.t)}</div>
+   ${paperBox(r)}
+   <h3 style="margin-bottom:4px">Wichtigste Meldungen</h3>${artList(r.arts)}
+   <h3>KI-Tiefenanalyse</h3>
+   ${S.set.anthropic?`<button class="b p" data-ai="${esc(r.t)}">Einschätzung von Claude erstellen</button>`:`<p class="mut">Mit einem Anthropic-Schlüssel (Einstellungen) schreibt Claude hier eine ausführliche Einschätzung: was die Firma macht, wie schwer die Meldungen wiegen, Chancen, Risiken und Szenarien.</p>`}
+   <div id="aiOut">${S.ai[r.t]?`<div class="ai">${fmtAI(S.ai[r.t])}</div>`:""}</div>
+   <p class="mut" style="font-size:12px;margin-top:14px">Stand: ${new Date(r.updated).toLocaleString("de-DE")}${S.set.demo?" · DEMO-DATEN":""}</p>`;
+  $("ov").classList.add("on");
+  if(!S.hist && ghOn()) loadHistory().then(()=>{ const b=$("histBox"); if(b&&$("ov").classList.contains("on")) b.innerHTML=histHtml(r.t); });
+}
+/* ---------- Verlauf aus data/history (Kurs + Bewertung je Scan) ---------- */
+async function loadHistory(){
+  if(S.histLoading) return S.histLoading;
+  S.histLoading=(async()=>{
+    const map=new Map(), now=new Date();
+    const months=[]; for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1); if(d>=new Date(2026,10,1)) months.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")); }  // Verlauf seit Start (Nov. 2026), höchstens 12 Monate
+    for(const m of months){
+      try{ const res=await gh(`contents/data/history/${m}.csv`,{headers:{Accept:"application/vnd.github.raw+json"}}); if(!res.ok) continue;
+        parseHistory(await res.text(),map); }catch(e){}
+    }
+    S.hist=map; return map;
+  })();
+  return S.histLoading;
+}
+function parseHistory(txt,map){
+  const lines=txt.split("\n"); const head=(lines.shift()||"").split(",");
+  const [iz,ia,is,ik,ish,imi,ilo]=["zeit","art","symbol","kurs","gesamt_kurz","gesamt_mittel","gesamt_lang"].map(n=>head.indexOf(n));
+  for(const l of lines){ if(!l) continue; const c=l.split(","); if(c[ia]!=="aktie") continue;
+    const k=c[is]; if(!map.has(k)) map.set(k,[]);
+    map.get(k).push({t:Date.parse(c[iz]),p:+c[ik],short:+c[ish],mid:+c[imi],long:+c[ilo]}); }
+  for(const v of map.values()) v.sort((a,b)=>a.t-b.t);
+}
+function scoreDelta(t,h=H()){
+  const pts=S.hist&&S.hist.get(t); if(!pts||pts.length<2) return null;
+  const last=pts[pts.length-1], cut=last.t-20*3600e3; let prev=null;
+  for(const x of pts) if(x.t<=cut) prev=x;
+  return prev?last[h]-prev[h]:null;
+}
+function deltaHtml(t){ const d=scoreDelta(t); if(d==null||Math.abs(d)<1) return ""; return `<span class="subc ${d>0?"pos":"neg"}" title="Veränderung der Bewertung gegenüber dem Scan vor etwa einem Tag">${d>0?"▲":"▼"} ${Math.round(Math.abs(d))} seit gestern</span>`; }
+function histHtml(t){
+  if(!ghOn()) return "";
+  if(!S.hist) return `<div class="spark mut">Lade Verlauf …</div>`;
+  const pts=(S.hist.get(t)||[]).filter(x=>x.p>0);
+  if(pts.length<3) return `<div class="spark mut" style="font-size:12.5px">Verlauf: noch zu wenige Scans für diesen Wert – nach ein paar Tagen erscheint hier eine Kurve aus Kurs und Bewertung.</div>`;
+  const W=600,Hh=90,h=H(), t0=pts[0].t, t1=pts[pts.length-1].t;
+  const X=x=>((x.t-t0)/Math.max(1,t1-t0))*W;
+  const pmin=Math.min(...pts.map(x=>x.p)), pmax=Math.max(...pts.map(x=>x.p));
+  const Yp=x=>Hh-6-((x.p-pmin)/Math.max(1e-9,pmax-pmin))*(Hh-12);
+  const Ys=x=>Hh-6-(clamp(x[h])/100)*(Hh-12);
+  const line=(f,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" ${dash?'stroke-dasharray="4 3"':""} points="${pts.map(x=>X(x).toFixed(1)+","+f(x).toFixed(1)).join(" ")}"/>`;
+  const ch=(pts[pts.length-1].p/pts[0].p-1)*100;
+  return `<div class="spark"><div class="legend"><span><i style="background:var(--acc)"></i>Kurs (${money(pmin)} – ${money(pmax)}, ${ch>=0?"+":""}${fmt(ch,1)} %)</span><span><i style="background:var(--neu)"></i>Bewertung (0–100, gestrichelt: 50 = neutral)</span><span style="margin-left:auto">${new Date(t0).toLocaleDateString("de-DE")} – ${new Date(t1).toLocaleDateString("de-DE")} · ${pts.length} Scans</span></div>
+   <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Ys({[h]:50})}" y2="${Ys({[h]:50})}" stroke="var(--line)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>${line(Ys,"var(--neu)",true)}${line(Yp,"var(--acc)")}</svg></div>`;
+}
+function openCrypto(id){
+  const c=S.crypto.find(x=>x.id===id); if(!c) return;
+  const s=scoreCrypto(c), [sl,sc]=signal(s.total), [cl]=confLabel(s.conf);
+  $("modal").innerHTML=`<button class="close" data-close>×</button>
+   <h2>${esc(c.name)} <span class="mut">${esc(c.sym)}</span></h2><div class="mut">Rang ${c.rank} · ${esc(CRYPTO_THEME[c.id]?.[0]||"Sonstige")} · Marktwert ${fmt(fromEur(c.mcap)/1e9,1)} Mrd. ${cryptoSym()}</div>
+   <div class="grid3">
+    <div class="kv"><div class="k">Gesamtbewertung</div><div class="v" style="color:${scoreColor(s.total)}">${Math.round(s.total)} <span class="pill ${sc}" style="font-size:12px;vertical-align:middle">${sl}</span></div><div class="k">Datenbasis: ${cl}</div></div>
+    <div class="kv"><div class="k">Kurs</div><div class="v">${cmoney(c.price)}</div><div class="k">Abstand zum Allzeithoch: ${pct(c.ath)}</div></div>
+    <div class="kv"><div class="k">24 Std. / 7 T. / 30 T.</div><div class="v" style="font-size:15px">${pct(c.p24)} · ${pct(c.p7)} · ${pct(c.p30)}</div></div>
+   </div>
+   <div class="grid3"><div class="kv"><div class="k">Nachrichtenlage</div>${bar(s.news)}</div><div class="kv"><div class="k">Kursdynamik</div>${bar(s.mom)}</div><div class="kv"><div class="k">Zukunftspotenzial</div>${bar(s.theme)}</div></div>
+   <h3 style="margin-bottom:4px">Meldungen</h3>${artList(c.arts||[])}
+   <h3>KI-Tiefenanalyse</h3>
+   ${S.set.anthropic?`<button class="b p" data-aic="${esc(c.id)}">Einschätzung von Claude erstellen</button>`:`<p class="mut">Mit einem Anthropic-Schlüssel (Einstellungen) verfügbar.</p>`}
+   <div id="aiOut">${S.ai["c:"+c.id]?`<div class="ai">${fmtAI(S.ai["c:"+c.id])}</div>`:""}</div>`;
+  $("ov").classList.add("on");
+}
+
+/* ================= KI-Tiefenanalyse (Anthropic API, optional) ================= */
+function fmtAI(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#+\s*(.+)$/gm,"<b>$1</b>"); }
+async function askClaude(prompt){
+  const body={model:"claude-sonnet-5-5",max_tokens:2000,messages:[{role:"user",content:prompt}]};
+  if(S.set.search) body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:4}];
+  const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":S.set.anthropic,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error("Anthropic-Fehler "+res.status+": "+(j.error?.message||""));
+  return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
+}
+function promptFor(kind,o,s){
+  const hl={short:"die nächsten 1–4 Wochen",mid:"die nächsten 1–6 Monate",long:"die nächsten 1–3 Jahre"}[H()];
+  const heads=(o.arts||[]).slice(0,15).map(a=>`- [${a.dt?new Date(a.dt*1000).toISOString().slice(0,10):""}] ${a.h} (${a.src}; Regel-Stimmung ${a.sent.toFixed(2)})`).join("\n")||"(keine)";
+  const facts = kind==="stock"
+   ? `Aktie: ${o.name} (${o.t}), Branche: ${o.industry}, Land: ${o.country}, Marktwert ${mcapTxt(o.mcap)}. Kurs ${o.q.c} USD (${o.q.dp}% heute). Rendite 3M ${o.m.r13}%, 12M ${o.m.r52}%, 52W-Spanne ${o.m.lo}–${o.m.hi}, Beta ${o.m.beta}.`
+   : `Kryptowährung: ${o.name} (${o.sym}), Rang ${o.rank}, Kurs ${o.price} EUR, 24h ${o.p24}%, 7T ${o.p7}%, 30T ${o.p30}%, Abstand zum Allzeithoch ${o.ath}%.`;
+  return `Du bist ein nüchterner, unabhängiger Finanzanalyst. Antworte auf Deutsch für eine Privatperson ohne Fachwissen, ca. 350–450 Wörter, mit kurzen Zwischenüberschriften.
+${facts}
+Regelbasierte Werte des Tools (0–100): Nachrichtenlage ${Math.round(s.news)}, Kursdynamik ${Math.round(s.mom)}, Zukunftspotenzial ${Math.round(s.theme)}, Gesamt ${Math.round(s.total)}.
+Aktuelle Schlagzeilen:
+${heads}
+${S.set.search?"Prüfe per Websuche die neuesten relevanten Meldungen (letzte 7 Tage) und berücksichtige sie.":""}
+Gliederung:
+1. Was macht das Unternehmen/Projekt? (2–3 Sätze, verständlich)
+2. Welche Meldungen sind wirklich schwerwiegend und warum? Was ist vermutlich schon eingepreist?
+3. Chancen und Zukunftsthemen
+4. Risiken
+5. Szenarien für ${hl}: positiv / Basis / negativ, jeweils mit grober Wahrscheinlichkeit und Begründung
+6. Woran man erkennen würde, dass sich die Einschätzung ändert
+Sei ehrlich über Unsicherheit, keine Kursziele als Gewissheit, keine Kaufaufforderung.`;
+}
+async function runAI(kind,id){
+  const out=$("aiOut"); out.innerHTML=`<div class="ai mut">Claude analysiert${S.set.search?" und durchsucht das Web":""} … (ca. 20–60 Sekunden)</div>`;
+  try{
+    let txt;
+    if(kind==="stock"){ const r=S.stocks.get(id); txt=await askClaude(promptFor("stock",r,scoreStock(r))); S.ai[id]=txt; }
+    else { const c=S.crypto.find(x=>x.id===id); txt=await askClaude(promptFor("crypto",c,scoreCrypto(c))); S.ai["c:"+id]=txt; }
+    out.innerHTML=`<div class="ai">${fmtAI(txt)}</div>`;
+  }catch(e){ out.innerHTML=`<div class="ai neg">${esc(e.message)}</div>`; }
+}
+
+/* ================= Demo-Daten ================= */
+function loadDemo(){
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+  const pos=["%N beats Wall Street estimates, raises full-year guidance","%N wins multi-billion contract with U.S. Department of Defense","Analyst upgrades %N to Buy, price target raised","%N shares surge on strong data center demand","%N announces strategic partnership with major cloud provider","%N receives FDA approval for new treatment"];
+  const neg=["%N misses expectations as margins weaken","%N cuts guidance amid slowing demand","SEC probe into %N accounting practices","%N shares tumble after downgrade","%N announces layoffs and restructuring","Class action lawsuit filed against %N"];
+  const neu=["%N to present at investor conference","What to watch from %N this week","%N CEO discusses industry trends in interview"];
+  S.stocks.clear();
+  const list=Object.keys(KNOWN);
+  const now=Date.now()/1000;
+  for(const t of list){
+    const bias=rnd()*2-1, n=Math.floor(rnd()*12)+1, arts=[];
+    for(let i=0;i<n;i++){
+      const r=rnd(), pool=r<0.5+bias*0.35?pos:r<0.85?neg:neu, h=pool[Math.floor(rnd()*pool.length)].replace("%N",KNOWN[t]?.[0]||t);
+      const a=analyzeText(h); arts.push({h,s:"",src:["Reuters","Yahoo","Benzinga","CNBC","SeekingAlpha"][Math.floor(rnd()*5)],url:"",dt:now-rnd()*13*86400,sent:a.sent,sev:a.sev,tags:a.tags,rel:1,sw:1});
+    }
+    const c=20+rnd()*480;
+    const r={t,name:(KNOWN[t]?.[0]||t)+" (Demo)",industry:"Demo",country:"US",mcap:rnd()*500000,web:"",exch:"",q:{c,dp:(rnd()*2-1)*6+bias*2},
+      m:{r13:(rnd()*2-1)*40+bias*20,r26:(rnd()*2-1)*60,r52:(rnd()*2-1)*80+bias*30,hi:c*(1+rnd()*0.5),lo:c*(0.4+rnd()*0.5),beta:0.6+rnd()*2},arts:arts.sort((a,b)=>b.dt-a.dt),updated:Date.now()};
+    r.themes=themesFor(t,""); S.stocks.set(t,r);
+  }
+  S.themeHeat={}; for(const th of THEMES) S.themeHeat[th.id]={heat:30+rnd()*50,cnt:Math.floor(rnd()*25),avg:rnd()*0.6-0.2};
+  S.discovered=new Map();
+  S.crypto=Object.keys(CRYPTO_THEME).slice(0,30).map((id,i)=>{const p=(rnd()*2-1);return {id,sym:id.slice(0,4).toUpperCase(),name:id.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()),price:rnd()*5000,mcap:rnd()*5e11,rank:i+1,p24:p*8,p7:p*15+(rnd()-.5)*10,p30:p*30+(rnd()-.5)*20,ath:-rnd()*80,
+    arts:[{h:`${id} demo headline: ${p>0?"rally continues on strong inflows":"slides as investors fear regulation"}`,s:"",src:"Demo",url:"",dt:now-rnd()*5*86400,...analyzeText(p>0?"rally continues on strong inflows":"slides as investors fear regulation"),rel:1,sw:1}]}});
+  S.lastScan=Date.now();
+  setProg(1,"Demo-Daten geladen (erfunden, nur zum Ausprobieren).");
+  $("cProg").textContent="Demo-Daten (erfunden).";
+  renderAll();
+}
+
+/* ================= Übungsdepot (Spielgeld) ================= */
+const HZL={short:"1–4 Wochen",mid:"1–6 Monate",long:"1–3 Jahre"};
+const dts=t=>new Date(t).toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const dd=t=>new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
+function depotAllow(){ return new Set([...Object.keys(KNOWN),...watchSet()]); }
+function nameOf(t){ const r=S.stocks.get(t); return r?dispName(r):(KNOWN[t]?.[0]||t); }
+// Betrag in Anzeigewährung <-> USD
+function toUsd(x){ return CUR()==="EUR"&&usdEur()?x/usdEur():x; }
+
+/* ---------- Liniendiagramm für Depotverläufe (in % seit Start) ---------- */
+function lineChart(list,start){
+  const all=list.flatMap(s=>s.pts); if(all.length<2) return `<div class="spark mut" style="font-size:12.5px">Noch zu wenige Scans für eine Kurve.</div>`;
+  const W=600,Hh=150,t0=Math.min(...all.map(p=>p.t)),t1=Math.max(...all.map(p=>p.t));
+  const P=v=>(v/start-1)*100; const vals=all.map(p=>P(p.v)); let lo=Math.min(0,...vals), hi=Math.max(0,...vals); if(hi-lo<2){hi+=1;lo-=1;}
+  const X=t=>((t-t0)/Math.max(1,t1-t0))*W, Y=v=>Hh-8-((P(v)-lo)/(hi-lo))*(Hh-16);
+  const zero=Hh-8-((0-lo)/(hi-lo))*(Hh-16);
+  return `<div class="spark"><div class="legend">${list.map(s=>`<span><i style="background:${s.col}"></i>${esc(s.name)}: <b class="${P(s.pts[s.pts.length-1].v)>=0?"pos":"neg"}">${P(s.pts[s.pts.length-1].v)>=0?"+":""}${fmt(P(s.pts[s.pts.length-1].v),1)} %</b></span>`).join("")}<span style="margin-left:auto">${dd(t0)} – ${dd(t1)}</span></div>
+   <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" style="height:150px"><line x1="0" x2="${W}" y1="${zero}" y2="${zero}" stroke="var(--line)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
+   ${list.map(s=>`<polyline fill="none" stroke="${s.col}" stroke-width="${s.w||2}" vector-effect="non-scaling-stroke" ${s.dash?'stroke-dasharray="5 4"':""} points="${s.pts.map(p=>X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")}"/>`).join("")}</svg>
+   <div class="legend" style="margin:2px 0 0"><span>oben ${fmt(hi,1)} %</span><span>unten ${fmt(lo,1)} %</span><span style="margin-left:auto">gestrichelte Linie = Startwert</span></div></div>`;
+}
+
+/* ---------- 1) Signal-Depot: was wäre, wenn man stur den Signalen gefolgt wäre ---------- */
+S.sd=Object.assign({h:"short",every:"week",lev:1},store.get("sd",{}));
+function renderSignalDepot(){
+  const box=$("sdBox"); if(!box) return;
+  ["sdH","sdEvery","sdLev"].forEach(id=>document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle("on",String(S.sd[b.dataset.k])===b.dataset.val)));
+  if(!ghOn()){ box.innerHTML=`<div class="empty">Das Signal-Depot rechnet mit dem Verlauf aller Scans aus GitHub. Trage dazu unter <b>Einstellungen</b> den GitHub-Zugang ein.</div>`; return; }
+  if(!S.hist){ box.innerHTML=`<div class="empty">Lade Verlauf …</div>`; loadHistory().then(renderDepot); return; }
+  const tl=histTimeline(S.hist,depotAllow());
+  const o={h:S.sd.h,n:5,every:S.sd.every};
+  const st=toUsd(DEPOT_START); o.start=st;   // 10.000 in der Anzeigewährung
+  const strat=simulate(tl,o), lev=S.sd.lev>1?simulate(tl,{...o,lev:S.sd.lev}):null;
+  const flop=simulate(tl,{...o,pick:"flop"}), mkt=simulate(tl,{n:0,every:"hold",start:st});
+  if(!strat.trades.length){ box.innerHTML=`<div class="empty">Noch kein Scan während der US-Handelszeit im Verlauf – das Depot startet beim nächsten Scan zwischen 16 und 22 Uhr.</div>`; return; }
+  const beat=strat.ret-mkt.ret, beatF=strat.ret-flop.ret;
+  const verdict = beat>0&&beatF>0 ? `Bisher <b class="pos">besser</b> als der Markt-Durchschnitt (${beat>=0?"+":""}${fmt(beat,1)} Prozentpunkte) und besser als die schlechtesten 5.`
+    : beat>0 ? `Bisher besser als der Markt-Durchschnitt, aber <b>die 5 am schlechtesten bewerteten Aktien liefen noch besser</b> – ein Zeichen, dass das eher Zufall ist.`
+    : `Bisher <b class="neg">schlechter</b> als der Markt-Durchschnitt (${fmt(beat,1)} Prozentpunkte).`;
+  const lines=[{name:"Top 5 (Signal-Depot)",col:"var(--acc)",pts:strat.series,w:2.5},
+    ...(lev?[{name:`dasselbe mit Hebel ${S.sd.lev}×`,col:"#e07bdc",pts:lev.series}]:[]),
+    {name:"Markt-Durchschnitt (alle gleich, nur halten)",col:"var(--muted)",pts:mkt.series,dash:true},
+    {name:"Gegenprobe: 5 schlechteste",col:"var(--neg)",pts:flop.series}];
+  // Käufe/Verkäufe nach Wechseltermin gruppieren
+  const groups=new Map(); for(const tr of strat.trades){ if(!groups.has(tr.t)) groups.set(tr.t,[]); groups.get(tr.t).push(tr); }
+  const glist=[...groups].reverse().slice(0,6);
+  const evL=evidenceLabel(new Set(tl.filter(x=>inMarket(x.t)).map(x=>dayKey(x.t))).size);
+  box.innerHTML=`
+   <div class="grid3">
+    <div class="kv"><div class="k">Wert heute (Start ${money(st,0)} am ${dd(strat.from)})</div><div class="v">${money(strat.end)} ${pct(strat.ret)}</div><div class="k">größter Rückgang zwischendurch: ${fmt(strat.maxDD,1)} %</div></div>
+    ${lev?`<div class="kv"><div class="k">Mit Hebel ${S.sd.lev}×</div><div class="v">${lev.knockedOut?'<span class="neg">0 – alles verloren (Knock-out)</span>':money(lev.end)+" "+pct(lev.ret)}</div><div class="k">größter Rückgang zwischendurch: <b class="neg">${fmt(lev.maxDD,1)} %</b></div></div>`:""}
+    <div class="kv"><div class="k">Zum Vergleich</div><div class="v" style="font-size:15px">Markt ${pct(mkt.ret)} · 5 schlechteste ${pct(flop.ret)}</div><div class="k">${verdict}</div></div>
+   </div>
+   ${lineChart(lines,st)}
+   <p class="mut" style="font-size:12.5px">Aussagekraft: <b>${evL[0]}</b> – ${evL[1]}</p>
+   <h4>Aktuell im Signal-Depot</h4>
+   <div class="scroll"><table><thead><tr><th>Aktie</th><th class="num">Gekauft</th><th class="num">Einstieg</th><th class="num">Kurs</th><th class="num">Ergebnis</th><th>Bewertung damals → jetzt</th><th class="hide-m">Hauptgrund jetzt</th></tr></thead><tbody>
+   ${strat.positions.map(p=>{const r=S.stocks.get(p.sym); const now=r?scoreStock(r,S.sd.h):null;
+     return `<tr data-t="${esc(p.sym)}"><td class="nm"><b>${esc(nameOf(p.sym))} <span class="mut">${esc(p.sym)}</span></b></td><td class="num">${dd(p.t0)}</td><td class="num">${money(p.p0)}</td><td class="num">${money(p.p)}</td><td class="num">${pct(p.gain)}</td>
+     <td>${Math.round(p.score0)} → <b style="color:${scoreColor(now?now.total:p.score)}">${Math.round(now?now.total:p.score)}</b></td><td class="why hide-m">${now?esc(whyTxt(now)):""}</td></tr>`}).join("")}
+   </tbody></table></div>
+   <h4>Letzte Wechsel – was gekauft und verkauft wurde und warum</h4>
+   ${glist.map(([t,trs])=>`<div class="tr-g"><div class="mut" style="font-size:12.5px">${dts(t)}</div>
+     ${trs.map(tr=>tr.typ==="Kauf"||tr.typ==="Nachkauf"?`<div><span class="pill s4">${tr.typ}</span> <span class="lk" data-t="${esc(tr.sym)}">${esc(nameOf(tr.sym))}</span> zu ${money(tr.p)} – Platz ${tr.rank} der Rangliste, Bewertung ${Math.round(tr.score)}</div>`
+       :`<div><span class="pill s2">${tr.typ}</span> <span class="lk" data-t="${esc(tr.sym)}">${esc(nameOf(tr.sym))}</span> zu ${money(tr.p)}${tr.gain!=null?" – Ergebnis "+pct(tr.gain):""}${tr.score!=null?`, Bewertung auf ${Math.round(tr.score)} gefallen (nicht mehr unter den Top 5)`:""}</div>`).join("")}</div>`).join("")}`;
+}
+
+/* ---------- 2) Trefferquote ---------- */
+S.hq=store.get("hq","short");
+function renderHits(){
+  const box=$("hitBox"); if(!box) return;
+  document.querySelectorAll("#hqH button").forEach(b=>b.classList.toggle("on",b.dataset.val===S.hq));
+  if(!ghOn()){ box.innerHTML=`<div class="empty">Braucht den GitHub-Zugang (Einstellungen).</div>`; return; }
+  if(!S.hist){ box.innerHTML=`<div class="empty">Lade Verlauf …</div>`; return; }
+  const st=hitStats(S.hist,depotAllow(),S.hq), rows=st.lags.filter(l=>l.starts>0), ev=evidenceLabel(st.days);
+  if(!rows.length){ box.innerHTML=`<div class="empty">Noch zu wenige Handelstage im Verlauf (${st.days}). Nach ein paar Tagen erscheint hier die erste Auswertung.</div>`; return; }
+  const best=[...rows].reverse().find(l=>l.starts>=3)||rows[0];   // längster Abstand mit mind. 3 Startpunkten
+  const hc=v=>v==null?'<span class="mut">–</span>':`<b style="color:${v>=55?"var(--pos)":v<=45?"var(--neg)":"var(--neu)"}">${fmt(v,0)} %</b>`;
+  const n=v=>`<span class="mut">${v}×</span>`;
+  box.innerHTML=`
+   <div class="disc" style="background:var(--panel2);border-color:var(--line);color:var(--text)">Gemessen über <b>${st.days} Handelstage</b> (${dd(st.from)} – ${dd(st.to)}). Aussagekraft: <b>${ev[0]}</b> – ${ev[1]}
+   <br>Bisher nach ${best.L} Handelstag${best.L>1?"en":""}: Signale lagen in ${hc(best.both)} der Fälle richtig. <span class="mut">Reiner Zufall wäre etwa 50 %.</span></div>
+   <div class="scroll"><table><thead><tr><th>Gemessen nach</th><th>Positive Signale<br><small class="mut">(Bewertung ≥ ${HIT_POS})</small></th><th>Negative Signale<br><small class="mut">(Bewertung ≤ ${HIT_NEG})</small></th><th class="hide-m">Ø Mehrrendite<br><small class="mut">positiv / negativ</small></th><th>Top 5 vs. Flop 5<br><small class="mut">Ø Mehrrendite</small></th></tr></thead><tbody>
+   ${rows.map(l=>`<tr><td>${l.L} Handelstag${l.L>1?"en":""}<span class="subc">${l.starts} Startpunkte</span></td>
+     <td>${hc(l.pos.hit)} ${n(l.pos.n)}</td><td>${hc(l.neg.hit)} ${n(l.neg.n)}</td>
+     <td class="hide-m">${pct(l.pos.ex)} / ${pct(l.neg.ex)}</td><td>${pct(l.top.ex)} / ${pct(l.flop.ex)}</td></tr>`).join("")}
+   </tbody></table></div>
+   <p class="mut" style="font-size:12.5px"><b>So gelesen:</b> „Treffer“ heißt: Eine positiv bewertete Aktie lief danach <i>besser</i> als der Durchschnitt aller Aktien, eine negativ bewertete <i>schlechter</i>. „Mehrrendite“ ist der Abstand zum Durchschnitt. Funktioniert die Bewertung, sollte die Trefferquote deutlich über 50 % liegen und „Top 5“ vor „Flop 5“ stehen – und zwar dauerhaft, nicht nur in ein paar Wochen.</p>`;
+}
+
+/* ---------- 3) Mein Übungsdepot: selbst mit Spielgeld kaufen und verkaufen ---------- */
+function newDepot(){ const st=toUsd(DEPOT_START); return {v:1,start:st,cash:st,pos:{},trades:[],created:Date.now(),updated:Date.now()}; }
+S.my=store.get("depot",null)||newDepot();
+S.mySync={state:"lokal",sha:null,timer:null};
+const DEPOT_PATH="depot/uebungsdepot.json";
+const b64e=s=>btoa(unescape(encodeURIComponent(s))), b64d=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,""))));
+function saveMy(){ S.my.updated=Date.now(); store.set("depot",S.my); clearTimeout(S.mySync.timer); S.mySync.timer=setTimeout(syncUp,1500); renderMy(); }
+async function syncDown(){
+  if(!ghOn()) return;
+  try{
+    const res=await gh("contents/"+DEPOT_PATH);
+    if(res.status===404){ S.mySync.state="bereit"; S.mySync.sha=null; if(S.my.trades.length) syncUp(); renderMy(); return; }
+    if(!res.ok) throw new Error("GitHub "+res.status);
+    const j=await res.json(); S.mySync.sha=j.sha;
+    const remote=JSON.parse(b64d(j.content));
+    if(remote&&remote.updated>S.my.updated){ S.my=remote; store.set("depot",S.my); }
+    else if(remote&&remote.updated<S.my.updated) syncUp();
+    S.mySync.state="synchron"; renderMy();
+  }catch(e){ S.mySync.state="Fehler: "+e.message; renderMy(); }
+}
+async function syncUp(retry=true){
+  if(!ghOn()) return;
+  try{
+    const body={message:"Übungsdepot aktualisiert (Spielgeld)",content:b64e(JSON.stringify(S.my,null,1)),...(S.mySync.sha?{sha:S.mySync.sha}:{})};
+    const res=await gh("contents/"+DEPOT_PATH,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if((res.status===409||res.status===422)&&retry){ const g=await gh("contents/"+DEPOT_PATH); if(g.ok){ S.mySync.sha=(await g.json()).sha; } return syncUp(false); }
+    if(!res.ok) throw new Error("GitHub "+res.status);
+    S.mySync.sha=(await res.json()).content.sha; S.mySync.state="synchron";
+  }catch(e){ S.mySync.state=/Berechtigung/.test(e.message)?"nur auf diesem Gerät – dem GitHub-Token fehlt „Contents: Read and write“":"nicht gespeichert: "+e.message; }
+  renderMy();
+}
+function myValue(){ let v=S.my.cash; for(const [k,p] of Object.entries(S.my.pos)) v+=p.n*(S.stocks.get(k)?.q?.c||p.last||p.avg); return v; }
+function paperBuy(t){
+  const r=S.stocks.get(t); const amt=parseFloat(String($("pbAmt").value).replace(",",".")); const note=$("pbNote").value.trim();
+  const out=$("pbMsg"); if(!r||!(r.q?.c>0)){ out.textContent="Für diesen Wert gibt es gerade keinen Kurs."; return; }
+  if(!(amt>0)){ out.textContent="Bitte einen Betrag eingeben."; return; }
+  const usd=toUsd(amt), p=r.q.c;
+  if(usd+DEPOT_FEE>S.my.cash+1e-6){ out.innerHTML=`<span class="neg">Nicht genug Spielgeld: frei sind ${money(S.my.cash)}.</span>`; return; }
+  const n=usd/p, s=scoreStock(r), ps=S.my.pos[t]||{n:0,avg:0,t0:Date.now()};
+  ps.avg=(ps.n*ps.avg+n*p)/(ps.n+n); ps.n+=n; ps.last=p; S.my.pos[t]=ps; S.my.cash-=usd+DEPOT_FEE;
+  S.my.trades.unshift({t:Date.now(),typ:"Kauf",sym:t,n,p,hz:H(),score:Math.round(s.total),why:whyTxt(s),note,scan:S.lastScan});
+  saveMy(); out.innerHTML=`<span class="pos">Gekauft: ${fmt(n,n<1?4:2)} Stück zu ${money(p)} (Gebühr ${money(DEPOT_FEE,0)}).</span> Zu sehen unter „Übungsdepot“.`; $("pbNote").value="";
+}
+function paperSell(t,btn){
+  if(btn.dataset.sure!=="1"){ btn.dataset.sure="1"; btn.textContent="Wirklich?"; setTimeout(()=>{btn.dataset.sure=""; btn.textContent="Verkaufen";},4000); return; }
+  const ps=S.my.pos[t]; if(!ps) return; const r=S.stocks.get(t), p=r?.q?.c||ps.last||ps.avg, s=r?scoreStock(r):null;
+  S.my.cash+=ps.n*p-DEPOT_FEE;
+  S.my.trades.unshift({t:Date.now(),typ:"Verkauf",sym:t,n:ps.n,p,hz:H(),score:s?Math.round(s.total):null,why:s?whyTxt(s):"",gain:(p/ps.avg-1)*100,profit:ps.n*(p-ps.avg)-2*DEPOT_FEE,scan:S.lastScan});
+  delete S.my.pos[t]; saveMy();
+}
+function renderMy(){
+  const box=$("myBox"); if(!box) return;
+  // noch unbenutztes Depot: Startkapital an die Anzeigewährung anpassen (10.000 € bzw. 10.000 $)
+  if(!S.my.trades.length && !Object.keys(S.my.pos).length && Math.abs(S.my.cash-toUsd(DEPOT_START))>1){ S.my.start=S.my.cash=toUsd(DEPOT_START); store.set("depot",S.my); }
+  const v=myValue(), ret=(v/S.my.start-1)*100, pos=Object.entries(S.my.pos);
+  const syncTxt=!ghOn()?"nur auf diesem Gerät (ohne GitHub-Zugang)":S.mySync.state==="synchron"?"✓ auf GitHub gespeichert – auf PC und Handy gleich":S.mySync.state;
+  box.innerHTML=`
+   <div class="grid3">
+    <div class="kv"><div class="k">Depotwert (Start ${money(S.my.start,0)} am ${dd(S.my.created)})</div><div class="v">${money(v)} ${pct(ret)}</div><div class="k">davon frei: ${money(S.my.cash)}</div></div>
+    <div class="kv"><div class="k">Positionen / Orders</div><div class="v">${pos.length} / ${S.my.trades.length}</div><div class="k">Ordergebühr je Kauf/Verkauf: ${money(DEPOT_FEE,0)}</div></div>
+    <div class="kv"><div class="k">Speicherort</div><div class="v" style="font-size:13px;font-weight:500">${esc(syncTxt)}</div></div>
+   </div>
+   ${pos.length?`<div class="scroll"><table><thead><tr><th>Aktie</th><th class="num">Stück</th><th class="num">Ø Einstieg</th><th class="num">Kurs</th><th class="num">Ergebnis</th><th>Bewertung beim Kauf → jetzt</th><th></th></tr></thead><tbody>
+    ${pos.map(([k,p])=>{const r=S.stocks.get(k), cur=r?.q?.c||p.last||p.avg, s=r?scoreStock(r):null, buy=S.my.trades.find(x=>x.sym===k&&x.typ==="Kauf");
+      return `<tr><td class="nm" data-t="${esc(k)}"><b>${esc(nameOf(k))} <span class="mut">${esc(k)}</span></b><small>${money(p.n*cur)}</small></td><td class="num">${fmt(p.n,p.n<1?4:2)}</td><td class="num">${money(p.avg)}</td><td class="num">${money(cur)}</td><td class="num">${pct((cur/p.avg-1)*100)}<span class="subc">${money(p.n*(cur-p.avg))}</span></td>
+      <td>${buy?buy.score:"–"} → ${s?`<b style="color:${scoreColor(s.total)}">${Math.round(s.total)}</b> <span class="subc">${esc(whyTxt(s))}</span>`:"–"}</td>
+      <td><button class="b" data-psell="${esc(k)}">Verkaufen</button></td></tr>`}).join("")}</tbody></table></div>`
+    :`<div class="empty">Noch nichts gekauft. Öffne eine Aktie (Reiter „Aktien“ → Zeile antippen) und kaufe dort unter <b>Übungsdepot</b> mit Spielgeld.</div>`}
+   <div class="bar" style="margin-top:12px">
+    ${S.set.anthropic?`<button class="b p" id="myAI">Claude erklärt mein Depot</button>`:`<span class="mut" style="font-size:12.5px">Mit Anthropic-Schlüssel (Einstellungen) erklärt Claude dir hier dein Depot.</span>`}
+    <button class="b" id="myExport">Als Datei sichern</button>
+    <label class="b" style="cursor:pointer">Datei einlesen<input type="file" id="myImport" accept=".json,application/json" hidden></label>
+    <button class="b" id="myReset">Neu anfangen</button>
+   </div>
+   <div id="myAIOut">${S.ai.depot?`<div class="ai">${fmtAI(S.ai.depot)}</div>`:""}</div>
+   ${S.my.trades.length?`<h4>Tagebuch – alle Orders mit Begründung</h4>${S.my.trades.slice(0,40).map(x=>`<div class="tr-g"><span class="pill ${x.typ==="Kauf"?"s4":"s2"}">${x.typ}</span> <b>${esc(nameOf(x.sym))}</b> · ${fmt(x.n,x.n<1?4:2)} Stück zu ${money(x.p)} <span class="mut">· ${dts(x.t)}</span>
+     <div class="mut" style="font-size:12.5px">Bewertung ${x.score??"–"} (${HZL[x.hz]||""})${x.why?" – "+esc(x.why):""}${x.gain!=null?` · Ergebnis ${pct(x.gain)} (${money(x.profit)})`:""}</div>${x.note?`<div style="font-size:13px">„${esc(x.note)}“</div>`:""}</div>`).join("")}`:""}`;
+  const q=id=>$(id);
+  if(q("myExport")) q("myExport").onclick=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S.my,null,1)],{type:"application/json"})); a.download="uebungsdepot-"+ymd(new Date())+".json"; a.click(); };
+  if(q("myImport")) q("myImport").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!d||d.v!==1||!d.pos) throw 0; d.updated=Date.now(); S.my=d; saveMy(); }catch(_){ alertBox("Diese Datei ist kein Übungsdepot."); } };
+  if(q("myReset")) q("myReset").onclick=function(){ if(this.dataset.sure!=="1"){ this.dataset.sure="1"; this.textContent="Wirklich alles löschen?"; return; } const old=S.my; S.my=newDepot(); S.my.created=Date.now(); S.my.updated=Math.max(Date.now(),old.updated+1); saveMy(); };
+  if(q("myAI")) q("myAI").onclick=runDepotAI;
+}
+function alertBox(t){ const o=$("myAIOut"); if(o) o.innerHTML=`<div class="ai neg">${esc(t)}</div>`; }
+async function runDepotAI(){
+  const out=$("myAIOut"); out.innerHTML=`<div class="ai mut">Claude schaut sich dein Depot an … (ca. 20–60 Sekunden)</div>`;
+  const pos=Object.entries(S.my.pos).map(([k,p])=>{ const r=S.stocks.get(k), cur=r?.q?.c||p.avg, s=r?scoreStock(r):null, buy=S.my.trades.find(x=>x.sym===k&&x.typ==="Kauf");
+    return `- ${nameOf(k)} (${k}), Branche ${r?sectorLabel(r):"?"}: Anteil ${fmt(p.n*cur/myValue()*100,0)} %, Ergebnis ${fmt((cur/p.avg-1)*100,1)} %, gekauft am ${buy?dd(buy.t):"?"} bei Bewertung ${buy?.score??"?"} (${buy?HZL[buy.hz]:""}${buy?.note?", eigene Begründung: „"+buy.note+"“":""}). Jetzt: Gesamt ${s?Math.round(s.total):"?"}, Nachrichten ${s?Math.round(s.news):"?"}, Dynamik ${s?Math.round(s.mom):"?"}, Zukunft ${s?Math.round(s.theme):"?"} – ${s?whyTxt(s):""}. Wichtigste Schlagzeilen: ${(r?.arts||[]).slice(0,4).map(a=>a.h).join(" | ")||"keine"}`; }).join("\n")||"(keine Positionen)";
+  const prompt=`Du hilfst einer Privatperson ohne Börsenerfahrung, ihr ÜBUNGSDEPOT mit Spielgeld zu verstehen. Antworte auf Deutsch, klar und freundlich, ca. 300–400 Wörter, kurze Zwischenüberschriften.
+Depotwert ${fmt(myValue(),0)} $ (Start ${S.my.start} $), davon frei ${fmt(S.my.cash,0)} $.
+Positionen:
+${pos}
+Die Bewertungen (0–100) kommen von einem regelbasierten Nachrichten-Tool; ≥58 gilt als positiv, ≤42 als negativ. Die bisher gemessene Trefferquote des Tools ist noch nicht aussagekräftig.
+Gliederung:
+1. Was sagt die Datenlage gerade zu jeder Position – was hat sich seit dem Kauf verändert?
+2. Wie breit ist das Depot gestreut (Branchen, Klumpenrisiken)?
+3. Was kann man aus den bisherigen Käufen lernen (z. B. eigene Begründungen vs. tatsächliche Entwicklung)?
+4. Zwei bis drei Fragen, die sich die Person vor der nächsten Entscheidung stellen sollte.
+Wichtig: Gib KEINE Kauf- oder Verkaufsempfehlung und keine Kursziele. Formuliere als Beobachtungen. Erinnere am Ende in einem Satz daran, dass Nachrichten-Signale keine verlässliche Vorhersage sind.`;
+  try{ const txt=await askClaude(prompt); S.ai.depot=txt; out.innerHTML=`<div class="ai">${fmtAI(txt)}</div>`; }
+  catch(e){ out.innerHTML=`<div class="ai neg">${esc(e.message)}</div>`; }
+}
+// Kauf-Kasten in der Detailansicht einer Aktie
+function paperBox(r){
+  const held=S.my.pos[r.t];
+  return `<h3 style="margin-bottom:4px">Übungsdepot <span class="badge">Spielgeld</span></h3>
+   <div class="bar"><input id="pbAmt" inputmode="decimal" size="8" value="500" aria-label="Betrag"> <span class="mut">${curSym()}</span>
+    <input id="pbNote" placeholder="Warum? (eigene Begründung, optional)" style="flex:1;min-width:160px">
+    <button class="b p" data-pbuy="${esc(r.t)}">Mit Spielgeld kaufen</button></div>
+   <div id="pbMsg" class="mut" style="font-size:12.5px">Frei: ${money(S.my.cash)}${held?` · Du hast schon ${fmt(held.n,held.n<1?4:2)} Stück (Ø ${money(held.avg)})`:""} · Kurs vom ${new Date(S.lastScan||r.updated).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}. Kein echtes Geld, keine echte Order.</div>`;
+}
+function renderDepot(){ renderSignalDepot(); renderHits(); renderMy(); }
+document.addEventListener("click",e=>{
+  const el=e.target;
+  const sd=el.closest("#sdH [data-val],#sdEvery [data-val],#sdLev [data-val]"); if(sd){ const k=sd.dataset.k; S.sd[k]=k==="lev"?+sd.dataset.val:sd.dataset.val; store.set("sd",S.sd); renderSignalDepot(); return; }
+  const hq=el.closest("#hqH [data-val]"); if(hq){ S.hq=hq.dataset.val; store.set("hq",S.hq); renderHits(); return; }
+  const pb=el.closest("[data-pbuy]"); if(pb){ paperBuy(pb.dataset.pbuy); return; }
+  const psl=el.closest("[data-psell]"); if(psl){ paperSell(psl.dataset.psell,psl); return; }
+});
+
+/* ================= Ereignisse ================= */
+function show(v){ if(v==="depot") renderDepot(); document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+v); document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); }
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) show(b.dataset.v);});
+$("cur").value=store.get("cur","EUR");
+$("lang").checked=store.get("lang",true);
+$("cur").addEventListener("change",()=>{store.set("cur",$("cur").value); renderAll(); $("ov").classList.remove("on");});
+$("lang").addEventListener("change",()=>{store.set("lang",$("lang").checked); $("ov").classList.remove("on");});
+$("horizon").addEventListener("change",()=>{renderAll(); if($("ov").classList.contains("on")) $("ov").classList.remove("on");});
+$("scanBtn").onclick=runScan;
+$("stopBtn").onclick=()=>{S.stop=true; setProg(null,"Wird nach dem aktuellen Wert gestoppt …");};
+$("singleBtn").onclick=runSingle;
+$("single").addEventListener("keydown",e=>{if(e.key==="Enter") runSingle();});
+["sortBy","minConf","showSub","onlyKnown"].forEach(id=>$(id).addEventListener("input",()=>{store.set("ui_"+id,$(id).type==="checkbox"?$(id).checked:$(id).value); renderStocks();}));
+["sortBy","minConf"].forEach(id=>{const v=store.get("ui_"+id,null); if(v!=null) $(id).value=v;});
+["showSub","onlyKnown"].forEach(id=>{const v=store.get("ui_"+id,null); if(v!=null) $(id).checked=v;});
+$("cAll").addEventListener("input",renderCrypto);
+$("q").addEventListener("input",()=>{ suggest(); renderStocks(); });
+$("q").addEventListener("focus",suggest);
+$("q").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); moveSugg(1); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); moveSugg(-1); }
+  else if(e.key==="Enter"){ e.preventDefault(); if(suggIdx>=0) pickSugg(suggIdx); else { const a=document.querySelector("#sugg [data-add]"); if(a) addTicker(a.dataset.add); } }
+  else if(e.key==="Escape"){ if($("sugg").classList.contains("on")) $("sugg").classList.remove("on"); else { $("q").value=""; renderStocks(); } e.stopPropagation(); }
+});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]"); if(!b) return; S.cat=b.dataset.cat; store.set("cat",S.cat); renderStocks();});
+function syncHz(){ document.querySelectorAll("#hzSeg button").forEach(b=>b.classList.toggle("on",b.dataset.h===$("horizon").value)); }
+$("hzSeg").addEventListener("click",e=>{const b=e.target.closest("[data-h]"); if(!b) return; $("horizon").value=b.dataset.h; store.set("hz",b.dataset.h); syncHz(); $("horizon").dispatchEvent(new Event("change"));});
+$("horizon").value=store.get("hz","mid"); syncHz();
+// Tastenkürzel: "/" springt in die Suche
+document.addEventListener("keydown",e=>{ if(e.key==="/" && !/input|textarea|select/i.test(document.activeElement.tagName)){ e.preventDefault(); show("stocks"); $("q").focus(); $("q").select(); } });
+$("cfilter").addEventListener("input",renderCrypto);
+$("cryptoBtn").onclick=loadCrypto;
+document.addEventListener("click",e=>{
+  const el=e.target;
+  if(!el.closest(".search")) $("sugg").classList.remove("on");
+  if(el.closest("[data-close]")||el===$("ov")){ $("ov").classList.remove("on"); return; }
+  const fav=el.closest("[data-fav]"); if(fav){ toggleFav(fav.dataset.fav); if(fav.closest("#sugg")) suggest(); return; }
+  const add=el.closest("[data-add]"); if(add){ $("ov").classList.remove("on"); addTicker(add.dataset.add); return; }
+  const si=el.closest("#sugg [data-i]"); if(si){ pickSugg(+si.dataset.i); return; }
+  const ai=el.closest("[data-ai]"); if(ai){ runAI("stock",ai.dataset.ai); return; }
+  const aic=el.closest("[data-aic]"); if(aic){ runAI("crypto",aic.dataset.aic); return; }
+  if(el.closest("a")) return;
+  const t=el.closest("[data-t]"); if(t){ openStock(t.dataset.t); return; }
+  const c=el.closest("[data-c]"); if(c){ openCrypto(c.dataset.c); return; }
+  const th=el.closest("[data-th]"); if(th){ show("themes"); }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape") $("ov").classList.remove("on");});
+$("themeGrid").addEventListener("input",e=>{const id=e.target.dataset.tb; if(!id) return; S.themeBase[id]=+e.target.value; $("tb_"+id).textContent=e.target.value; store.set("themeBase",S.themeBase); renderStocks();});
+$("themeGrid").addEventListener("change",e=>{ if(e.target.dataset.tb) renderThemes(); });
+/* ================= GitHub: Ergebnisse laden & Scan auslösen ================= */
+const ghOn=()=>!S.set.demo && !!S.set.ghToken && !!S.set.ghRepo;
+async function gh(path,opt={}){
+  const res=await fetch(`https://api.github.com/repos/${S.set.ghRepo}/${path}`,{...opt,headers:{Authorization:`Bearer ${S.set.ghToken}`,"X-GitHub-Api-Version":"2022-11-28",...(opt.headers||{})}});
+  if(res.status===401) throw new Error("GitHub lehnt das Token ab (abgelaufen oder falsch kopiert?).");
+  if(res.status===403) throw new Error("Dem Token fehlt eine Berechtigung (Contents: Read, Actions: Read and write).");
+  return res;
+}
+async function loadFromGitHub(quiet){
+  if(!ghOn()) return false;
+  if(!quiet) setProg(null,"Lade Ergebnisse von GitHub …");
+  try{
+    const res=await gh("contents/data/latest.json",{headers:{Accept:"application/vnd.github.raw+json"}});
+    if(res.status===404){ setProg(0,"Auf GitHub liegen noch keine Ergebnisse – der erste automatische Scan läuft bald (oder „Scan auf GitHub starten“ klicken)."); return false; }
+    if(!res.ok) throw new Error("GitHub-Fehler "+res.status);
+    const d=await res.json();
+    const gen=Date.parse(d.generated);
+    if(quiet && gen<=S.lastScan) return false;
+    S.stocks=new Map(Object.entries(d.stocks||{}));
+    S.marketNews=d.marketNews||[]; S.discovered=new Map(d.discovered||[]); S.themeHeat=d.themeHeat||{};
+    S.crypto=d.crypto||[]; S.cryptoNews=d.cryptoNews||[]; if(d.fx) S.fx=d.fx; matchCryptoNews(); store.set("cryptoNews",S.cryptoNews);
+    S.lastScan=gen; S.hist=null; S.histLoading=null; persist(); renderAll(); if($("q").value) suggest();
+    loadHistory().then(()=>{ renderStocks(); renderDepot(); }); syncDown();
+    const txt=`GitHub-Scan vom ${new Date(gen).toLocaleString("de-DE")} · ${S.stocks.size} Aktien, ${S.crypto.length} Coins`;
+    setProg(1,txt); $("cProg").textContent=txt;
+    return true;
+  }catch(e){ setProg(null,e.message.startsWith("Failed")?"GitHub nicht erreichbar – Internetverbindung prüfen.":e.message); return false; }
+}
+let ghPoll=null;
+async function runGitHubScan(){
+  if(!ghOn()) return;
+  $("ghRun").disabled=true;
+  try{
+    const res=await gh("actions/workflows/scan.yml/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main"})});
+    if(res.status!==204) throw new Error("Scan konnte nicht gestartet werden (GitHub "+res.status+").");
+    setProg(0.05,"Scan auf GitHub gestartet – Ergebnisse in ca. 5–8 Minuten. Das Tool lädt sie automatisch, du kannst es offen lassen.");
+    const t0=Date.now(); clearInterval(ghPoll);
+    ghPoll=setInterval(async()=>{
+      const min=(Date.now()-t0)/60e3;
+      if(await loadFromGitHub(true)){ clearInterval(ghPoll); $("ghRun").disabled=false; return; }
+      if(min>25){ clearInterval(ghPoll); $("ghRun").disabled=false; setProg(null,"Noch keine neuen Ergebnisse – bitte auf GitHub unter „Actions“ nachsehen."); return; }
+      setProg(Math.min(0.95,0.05+min/8),`GitHub scannt … (${Math.round(min)} Min.)`);
+    },60e3);
+  }catch(e){ setProg(null,e.message); $("ghRun").disabled=false; }
+}
+function updateGhButtons(){ const on=ghOn(); $("ghLoad").hidden=!on; $("ghRun").hidden=!on; $("scanBtn").textContent=on?"Lokal scannen":"Scan starten"; if(!on&&(S.set.finnhub||S.set.demo)) $("toolsBox").open=true; }
+$("ghLoad").onclick=()=>loadFromGitHub(false);
+$("ghRun").onclick=runGitHubScan;
+
+function loadSettingsForm(){ $("kFinnhub").value=S.set.finnhub; $("kAnthropic").value=S.set.anthropic; $("kSearch").checked=S.set.search!==false; $("kWatch").value=S.set.watch; $("kDemo").checked=S.set.demo;
+  $("kGhRepo").value=S.set.ghRepo||""; $("kGhToken").value=S.set.ghToken||"";
+  $("modeBadge").textContent=S.set.demo?"Demo":ghOn()?"GitHub":"Live"; $("modeBadge").classList.toggle("demo",!!S.set.demo); updateGhButtons(); }
+$("saveSett").onclick=()=>{
+  const wasDemo=S.set.demo;
+  S.set={finnhub:$("kFinnhub").value.trim(),anthropic:$("kAnthropic").value.trim(),search:$("kSearch").checked,watch:$("kWatch").value,demo:$("kDemo").checked,
+         ghRepo:$("kGhRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,""),ghToken:$("kGhToken").value.trim()};
+  store.set("settings",S.set); loadSettingsForm(); $("savedTxt").textContent="Gespeichert.";
+  if(wasDemo && !S.set.demo){ S.stocks.clear(); S.crypto=[]; S.discovered.clear(); S.themeHeat={}; S.lastScan=0; persist(); }
+  if(S.set.demo) loadDemo(); else { renderAll(); if(ghOn()) loadFromGitHub(false); }
+  setTimeout(()=>$("savedTxt").textContent="",2500);
+};
+// Auto-Update: im GitHub-Modus alle 10 Min. nach neuen Ergebnissen schauen, sonst lokaler Scan im gewählten Takt
+$("auto").value=String(store.get("auto",0));
+$("auto").addEventListener("change",()=>store.set("auto",+$("auto").value));
+setInterval(()=>{
+  if(ghOn()){ if(Date.now()%(10*60e3)<60e3) loadFromGitHub(true); return; }
+  const m=+$("auto").value; if(!m||S.running) return;
+  if(Date.now()-S.lastScan>=m*60e3){ runScan(); if(S.crypto.length) loadCrypto(); }
+},60e3);
+
+// Start
+S.cryptoNews=store.get("cryptoNews",[]); matchCryptoNews();
+loadSettingsForm();
+if(S.set.demo) loadDemo(); else { renderAll(); if(ghOn()) loadFromGitHub(false); else if(!S.fx) loadFx().then(renderAll); }
+</script>
+<script>if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
