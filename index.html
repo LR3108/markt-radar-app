@@ -235,13 +235,29 @@ body{overflow-x:hidden}
 
 <!-- THEMEN -->
 <section id="v-themes" hidden>
-  <p class="mut" style="max-width:860px">Jedes Thema hat ein <b>Grund-Zukunftspotenzial</b> (meine Einschätzung struktureller Trends, von dir per Regler anpassbar) und eine <b>aktuelle Nachrichten-Hitze</b>, die bei jedem Scan aus den allgemeinen Marktnachrichten berechnet wird. Klicke auf einen Ticker für die Einzelanalyse.</p>
+  <div class="dsec" style="max-width:900px">
+    <h3>Was bedeutet der Regler?</h3>
+    <p>Jede Aktie gehört zu einem oder mehreren <b>Zukunftsthemen</b> (KI, Chips, Energie …). Daraus entsteht ihr Teilwert <b>„Zukunftspotenzial“</b> (0–100):</p>
+    <p style="margin-left:12px"><b>Zukunftspotenzial = 60 % Grund-Potenzial (der Regler) + 40 % Nachrichten-Hitze</b><br><span class="mut">Gehört eine Aktie zu mehreren Themen, zählt das beste.</span></p>
+    <ul>
+      <li><b>Grund-Potenzial (Regler):</b> Wie stark glaubst du langfristig an dieses Thema? Voreingestellt ist meine Einschätzung struktureller Trends. Wer z. B. von KI weniger überzeugt ist, schiebt den Regler nach links.</li>
+      <li><b>Nachrichten-Hitze:</b> Wird gerade viel und eher positiv über das Thema berichtet? Wird bei jedem Scan automatisch berechnet, daran kannst du nichts verstellen.</li>
+    </ul>
+    <p>Wie stark das Zukunftspotenzial in die <b>Gesamtbewertung</b> eingeht, hängt vom Zeitraum oben ab: <b>1–4 Wochen: 15 %</b>, <b>1–6 Monate: 30 %</b>, <b>1–3 Jahre: 50 %</b> – je länger der Blick, desto wichtiger das Thema.</p>
+    <p class="mut"><b>Beispiel:</b> KI hat Grund-Potenzial 85 und gerade Hitze 67 → Zukunftspotenzial 0,6 × 85 + 0,4 × 67 = 78. Schiebst du KI auf 50, sinkt es auf 57. Bei „1–6 Monate“ fällt Nvidia, Microsoft & Co. dadurch um etwa 6 Punkte in der Gesamtbewertung, bei „1–3 Jahre“ um gut 10.</p>
+    <p class="mut">Der Regler wirkt nur auf <b>diesem Gerät</b> und nur auf die Anzeige. Der automatische Scan, das Signal-Depot, die Trefferquote und Claudes Depot rechnen immer mit den Voreinstellungen. <button class="b" id="tbReset" style="margin-left:6px">Alle Regler zurücksetzen</button></p>
+  </div>
   <div class="cards" id="themeGrid"></div>
 </section>
 
 <!-- ÜBUNGSDEPOT -->
 <section id="v-depot" hidden>
   <div class="disc"><b>Nur Spielgeld.</b> Hier wird nichts wirklich gekauft. Das Übungsdepot zeigt, ob die Bewertungen des Tools in der Vergangenheit etwas getaugt hätten – und lässt dich eigene Entscheidungen ohne Risiko ausprobieren. Echte Käufe machst du, wenn überhaupt, selbst bei deiner Bank oder deinem Broker.</div>
+  <div class="dsec">
+    <h3>Claudes Depot – mit Tagesbericht</h3>
+    <p class="intro">Claude verwaltet hier werktags am Abend ein eigenes Spielgeld-Depot (10.000 €) nach festen Regeln und schreibt jeden Tag auf, was gekauft oder verkauft wurde und <b>warum</b> – plus ein „Lernstück des Tages“. Zum Mitlernen, nicht zum Nachmachen mit echtem Geld.</p>
+    <div id="cdBox"></div>
+  </div>
   <div class="dsec">
     <h3>Signal-Depot – stur nach den Signalen</h3>
     <p class="intro">Ein gedachtes Depot mit 10.000 Spielgeld, das automatisch die <b>5 am besten bewerteten Aktien</b> hält und sie regelmäßig austauscht – gerechnet aus allen bisherigen Scans. Gekauft wird nur zu Kursen während der US-Handelszeit, je Order 1 $ Gebühr. Zum Vergleich laufen der Markt-Durchschnitt und die Gegenprobe (die 5 <i>schlechtesten</i>) mit.</p>
@@ -326,6 +342,8 @@ body{overflow-x:hidden}
       <li>Suche oben: Name, Ticker oder Stichwort eingeben (z. B. „Google“, „Abnehmspritze“, „Claude“). Pfeiltasten + Enter öffnen die Detailansicht, die Taste <b>/</b> springt jederzeit in die Suche.</li>
       <li>Mit dem Stern ★ merkst du dir Favoriten; sie haben einen eigenen Reiter.</li>
       <li>In der Detailansicht zeigt eine Kurve, wie sich Kurs und Bewertung über die letzten Scans entwickelt haben.</li>
+      <li><b>Übungsdepot</b>: Erst mit Spielgeld prüfen, ob die Signale über Monate etwas taugen (Signal-Depot und Trefferquote), und eigene Entscheidungen mit Begründung im Tagebuch üben. Ein paar gute Wochen sind kein Beweis.</li>
+      <li><b>Hebelprodukte</b> vervielfachen Verluste genauso wie Gewinne; bei Hebel 5 reichen 20 % Minus für den Totalverlust. Im Signal-Depot kannst du ansehen, wie stark ein Hebel die Schwankungen vergrößert hätte.</li>
       <li>Als <b>Radar</b> nutzen – danach selbst recherchieren.</li>
       <li>Auf <b>Streuung</b> achten (mehrere Themen, ETFs als Basis) und nur Geld einsetzen, dessen Verlust du verkraften kannst – vor allem bei Krypto und kleinen Spezialwerten (Quanten, Raumfahrt).</li>
     </ul>
@@ -1434,7 +1452,42 @@ function paperBox(r){
     <button class="b p" data-pbuy="${esc(r.t)}">Mit Spielgeld kaufen</button></div>
    <div id="pbMsg" class="mut" style="font-size:12.5px">Frei: ${money(S.my.cash)}${held?` · Du hast schon ${fmt(held.n,held.n<1?4:2)} Stück (Ø ${money(held.avg)})`:""} · Kurs vom ${new Date(S.lastScan||r.updated).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}. Kein echtes Geld, keine echte Order.</div>`;
 }
-function renderDepot(){ renderSignalDepot(); renderHits(); renderMy(); }
+
+/* ---------- 4) Claudes Depot (vom täglichen Lauf gepflegt: depot/claude-depot.json) ---------- */
+S.cd=null; S.cdState="";
+async function loadClaudeDepot(){
+  if(!ghOn()) return;
+  try{ const res=await gh("contents/depot/claude-depot.json",{headers:{Accept:"application/vnd.github.raw+json"}});
+    if(res.status===404){ S.cdState="leer"; renderClaudeDepot(); return; }
+    if(!res.ok) throw new Error("GitHub "+res.status);
+    S.cd=JSON.parse(await res.text()); S.cdState="ok"; }
+  catch(e){ S.cdState="Fehler: "+e.message; }
+  renderClaudeDepot();
+}
+function mdHtml(t){ return fmtAI(t).replace(/^- /gm,"• ").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<i>$2</i>"); }
+function renderClaudeDepot(){
+  const box=$("cdBox"); if(!box) return;
+  if(!ghOn()){ box.innerHTML=`<div class="empty">Braucht den GitHub-Zugang (Einstellungen).</div>`; return; }
+  if(!S.cd){ box.innerHTML=`<div class="empty">${S.cdState==="leer"?"Claude startet beim nächsten Handelstag am Abend – dann erscheinen hier Depot und erster Tagesbericht.":S.cdState?esc(S.cdState):"Lade …"}</div>`; return; }
+  const d=S.cd; let v=d.cash; for(const [k,p] of Object.entries(d.pos)) v+=p.n*(S.stocks.get(k)?.q?.c||p.last||p.avg);
+  const ret=(v/d.start-1)*100, last=d.reports[d.reports.length-1], mkt=last?last.mkt:0;
+  const vals=[...d.values]; if(!vals.length||Date.now()-vals[vals.length-1].t>36e5) vals.push({t:Date.now(),v,mkt:vals.length?vals[vals.length-1].mkt:0});
+  const pts=[{t:d.created,v:d.start},...vals.map(x=>({t:x.t,v:x.v}))], mpts=[{t:d.created,v:d.start},...vals.map(x=>({t:x.t,v:d.start*(1+(x.mkt||0)/100)}))];
+  const pos=Object.entries(d.pos);
+  box.innerHTML=`
+   <div class="grid3">
+    <div class="kv"><div class="k">Wert (Start ${fmt(d.startEur,0)} € am ${dd(d.created)})</div><div class="v">${money(v)} ${pct(ret)}</div><div class="k">frei: ${money(d.cash)} · ${pos.length} Positionen</div></div>
+    <div class="kv"><div class="k">Markt-Durchschnitt seit Start</div><div class="v">${pct(mkt)}</div><div class="k">Stand letzter Bericht</div></div>
+   </div>
+   ${pts.length>2?lineChart([{name:"Claudes Depot",col:"var(--acc)",pts,w:2.5},{name:"Markt-Durchschnitt",col:"var(--muted)",pts:mpts,dash:true}],d.start):""}
+   ${last?`<h4>Tagesbericht vom ${new Date(last.t).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"})}</h4><div class="ai">${mdHtml(last.text)}</div>`:""}
+   ${d.reports.length>1?`<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Frühere Berichte (${d.reports.length-1})</summary>${[...d.reports].reverse().slice(1).map(r=>`<h4>${new Date(r.t).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"})} · Depot ${pct(r.ret)} · Markt ${pct(r.mkt)}</h4><div class="ai">${mdHtml(r.text)}</div>`).join("")}</details>`:""}
+   ${pos.length?`<h4>Positionen</h4><div class="scroll"><table><thead><tr><th>Aktie</th><th class="num">Ø Einstieg</th><th class="num">Kurs</th><th class="num">Ergebnis</th><th>Warum gekauft</th></tr></thead><tbody>
+    ${pos.map(([k,p])=>{const cur=S.stocks.get(k)?.q?.c||p.last||p.avg, b=[...d.trades].reverse().find(x=>x.sym===k&&x.typ==="Kauf");
+     return `<tr><td class="nm" data-t="${esc(k)}"><b>${esc(nameOf(k))} <span class="mut">${esc(k)}</span></b><small>${money(p.n*cur)} · seit ${dd(p.t0)}</small></td><td class="num">${money(p.avg)}</td><td class="num">${money(cur)}</td><td class="num">${pct((cur/p.avg-1)*100)}</td><td class="why" style="min-width:220px;display:table-cell">${esc(b?.reason||"")}</td></tr>`}).join("")}</tbody></table></div>`:""}
+   ${d.trades.length?`<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Alle Orders mit Begründung (${d.trades.length})</summary>${[...d.trades].reverse().map(x=>`<div class="tr-g"><span class="pill ${/Kauf/.test(x.typ)&&!/verkauf/i.test(x.typ)?"s4":"s2"}">${x.typ}</span> <b>${esc(nameOf(x.sym))}</b> · ${fmt(x.eur,0)} € zu ${money(x.p)} <span class="mut">· ${dts(x.t)}</span>${x.gain!=null?` · Ergebnis ${pct(x.gain)}`:""}<div style="font-size:13px">${esc(x.reason)}</div></div>`).join("")}</details>`:""}`;
+}
+function renderDepot(){ renderClaudeDepot(); renderSignalDepot(); renderHits(); renderMy(); }
 document.addEventListener("click",e=>{
   const el=e.target;
   const sd=el.closest("#sdH [data-val],#sdEvery [data-val],#sdLev [data-val]"); if(sd){ const k=sd.dataset.k; S.sd[k]=k==="lev"?+sd.dataset.val:sd.dataset.val; store.set("sd",S.sd); renderSignalDepot(); return; }
@@ -1492,6 +1545,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape") $("ov").classList.remove("on");});
 $("themeGrid").addEventListener("input",e=>{const id=e.target.dataset.tb; if(!id) return; S.themeBase[id]=+e.target.value; $("tb_"+id).textContent=e.target.value; store.set("themeBase",S.themeBase); renderStocks();});
 $("themeGrid").addEventListener("change",e=>{ if(e.target.dataset.tb) renderThemes(); });
+$("tbReset").onclick=()=>{ S.themeBase={}; store.set("themeBase",{}); renderThemes(); renderStocks(); };
 /* ================= GitHub: Ergebnisse laden & Scan auslösen ================= */
 const ghOn=()=>!S.set.demo && !!S.set.ghToken && !!S.set.ghRepo;
 async function gh(path,opt={}){
@@ -1514,7 +1568,7 @@ async function loadFromGitHub(quiet){
     S.marketNews=d.marketNews||[]; S.discovered=new Map(d.discovered||[]); S.themeHeat=d.themeHeat||{};
     S.crypto=d.crypto||[]; S.cryptoNews=d.cryptoNews||[]; if(d.fx) S.fx=d.fx; matchCryptoNews(); store.set("cryptoNews",S.cryptoNews);
     S.lastScan=gen; S.hist=null; S.histLoading=null; persist(); renderAll(); if($("q").value) suggest();
-    loadHistory().then(()=>{ renderStocks(); renderDepot(); }); syncDown();
+    loadHistory().then(()=>{ renderStocks(); renderDepot(); }); syncDown(); loadClaudeDepot();
     const txt=`GitHub-Scan vom ${new Date(gen).toLocaleString("de-DE")} · ${S.stocks.size} Aktien, ${S.crypto.length} Coins`;
     setProg(1,txt); $("cProg").textContent=txt;
     return true;
